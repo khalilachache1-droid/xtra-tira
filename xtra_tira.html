@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XTRA-TIRA للتعليم عن بعد | فرع البرمجة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Tahoma', 'Arial', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        'primary-hover': '#1d4ed8',
+                        surface: '#f8fafc',
+                        borderline: '#e2e8f0',
+                        success: '#16a34a',
+                        danger: '#dc2626'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #0f172a;
+            font-family: 'Tajawal', Tahoma, Arial, sans-serif;
+        }
+        .code-editor {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            direction: ltr;
+            text-align: left;
+            tab-size: 2;
+        }
+        /* شريط تمرير بسيط وهادئ */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-900 antialiased">
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-white border-b border-borderline">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- الشعار والعنوان (على اليمين في RTL) -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-lg overflow-hidden border border-borderline bg-[#0b132b] shrink-0 flex items-center justify-center">
+                    <img src="Gemini_Generated_Image_62d13dff57965624.jpeg"
+                         alt="شعار XTRA-TIRA"
+                         class="w-full h-full object-cover"
+                         onerror="this.onerror=null; this.src='https://placehold.co/96x96/0f172a/2563eb?text=XT';">
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">XTRA-TIRA للتعليم عن بعد</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">فرع البرمجة</p>
+                </div>
+            </div>
+
+            <!-- شريط التقدم العام وزر إعادة التعيين -->
+            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                <div class="flex flex-col items-end">
+                    <div class="flex items-center gap-2 text-xs text-slate-600 mb-1">
+                        <span id="save-indicator" class="text-success font-medium opacity-0 transition-opacity duration-300">تم الحفظ</span>
+                        <span id="overall-progress-text" class="font-bold text-slate-900">0 / 60 درس مكتمل</span>
+                    </div>
+                    <div class="w-36 sm:w-48 h-2 bg-slate-100 rounded-full overflow-hidden border border-borderline">
+                        <div id="overall-progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <button type="button" onclick="openResetModal()"
+                        class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-borderline rounded-lg hover:text-danger hover:border-red-200 hover:bg-red-50 transition-colors">
+                    إعادة تعيين
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط اختيار لغة البرمجة (6 لغات) -->
+    <nav class="bg-surface border-b border-borderline">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto" id="language-tabs">
+            <!-- تُنشأ الأزرار عبر JavaScript -->
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- القائمة الجانبية لدروس اللغة المختارة (10 دروس) -->
+            <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24">
+                <div class="bg-surface border border-borderline rounded-xl overflow-hidden">
+                    <div class="px-4 py-3 border-b border-borderline flex items-center justify-between bg-white">
+                        <div>
+                            <h2 id="sidebar-lang-title" class="text-sm font-bold text-slate-900">دروس HTML</h2>
+                            <p id="sidebar-lang-progress" class="text-xs text-slate-500 mt-0.5">0 / 10 مكتمل</p>
+                        </div>
+                        <span id="sidebar-lang-badge" class="hidden text-[11px] font-bold text-success bg-green-50 border border-green-200 px-2 py-0.5 rounded-md">مكتملة</span>
+                    </div>
+                    <div id="lesson-list" class="p-2.5 space-y-1 max-h-[65vh] overflow-y-auto">
+                        <!-- تُنشأ قائمة الدروس عبر JavaScript -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- مساحة الدرس والمحرر التفاعلي -->
+            <section class="lg:col-span-8 xl:col-span-9 space-y-5">
+
+                <!-- شريط المدح الخاص بإتمام اللغة (يظهر عند إكمال 10/10 للغة الحالية) -->
+                <div id="language-praise-banner" class="hidden bg-green-50 border border-green-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-success text-white flex items-center justify-center font-bold shrink-0">✓</div>
+                        <div>
+                            <h3 id="language-praise-title" class="text-sm font-bold text-green-900">أحسنت!</h3>
+                            <p id="language-praise-text" class="text-xs sm:text-sm text-green-800 mt-0.5"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة شرح الدرس والمهمة المطلوبة -->
+                <article class="bg-white border border-borderline rounded-xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                        <div>
+                            <span id="lesson-meta" class="inline-block text-xs font-bold text-primary bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-md mb-1.5">
+                                HTML — الدرس 1 من 10
+                            </span>
+                            <h2 id="lesson-title" class="text-xl sm:text-2xl font-bold text-slate-900">هيكل الصفحة الأساسي</h2>
+                        </div>
+                        <span id="lesson-completed-badge" class="hidden text-xs font-bold text-success bg-green-50 border border-green-200 px-3 py-1 rounded-md">
+                            ✓ مكتمل
+                        </span>
+                    </div>
+
+                    <div id="lesson-explanation" class="text-slate-700 leading-8 text-[15px] mb-5"></div>
+
+                    <!-- الدرس التوضيحي المفصّل للمبتدئ (60 درساً) -->
+                    <div id="lesson-tutorial-card" class="mb-5 bg-surface border border-borderline rounded-xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+                            <div>
+                                <span class="text-[11px] font-bold text-primary bg-blue-50 border border-blue-100 px-2 py-0.5 rounded">درس توضيحي</span>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">شرح خطوة بخطوة لمن لم يبرمج من قبل</h3>
+                            </div>
+                            <button type="button" onclick="toggleTutorialDetails()" id="toggle-tutorial-btn"
+                                    class="text-xs font-medium text-slate-600 bg-white border border-borderline px-3 py-1.5 rounded-lg hover:bg-slate-50">
+                                إخفاء الشرح
+                            </button>
+                        </div>
+
+                        <div id="tutorial-body" class="space-y-4 text-sm leading-7 text-slate-700">
+                            <div class="bg-white border border-borderline rounded-lg p-3.5">
+                                <h4 class="text-xs font-extrabold text-slate-900 mb-1">1. الفكرة ببساطة</h4>
+                                <p id="tutorial-analogy" class="text-slate-700"></p>
+                            </div>
+
+                            <div class="bg-white border border-borderline rounded-lg p-3.5">
+                                <h4 class="text-xs font-extrabold text-slate-900 mb-2">2. ماذا يفعل هذا الكود؟</h4>
+                                <ul id="tutorial-breakdown" class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pr-5"></ul>
+                            </div>
+
+                            <div class="bg-white border border-borderline rounded-lg p-3.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <h4 class="text-xs font-extrabold text-slate-900">3. مثال جاهز للفهم</h4>
+                                    <button type="button" onclick="loadExampleIntoScratchpad()"
+                                            class="text-xs font-bold text-primary bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-md hover:bg-blue-100 transition-colors">
+                                        جرّب الفكرة في ذهني (ضع مثالاً في المسودة)
+                                    </button>
+                                </div>
+                                <pre id="tutorial-example" class="code-editor bg-slate-900 text-slate-100 rounded-lg p-3 text-xs leading-6 overflow-x-auto"></pre>
+                                <p class="text-[11px] text-slate-500 mt-1.5">ملاحظة: المثال للمساعدة على الفهم؛ لإتمام الدرس يجب كتابة حلك المطلوب بيدك في المحرر.</p>
+                            </div>
+
+                            <div class="bg-amber-50/70 border border-amber-200/80 rounded-lg p-3.5">
+                                <h4 class="text-xs font-extrabold text-amber-950 mb-1.5">4. أخطاء شائعة يقع فيها المبتدئ</h4>
+                                <ul id="tutorial-mistakes" class="space-y-1 text-xs sm:text-sm text-amber-900 list-disc pr-5"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- صندوق المهمة العملية المطلوبة -->
+                    <div class="bg-surface border border-borderline rounded-lg p-4">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h3 class="text-sm font-bold text-slate-900">المهمة المطلوبة لإتمام الدرس:</h3>
+                            <button type="button" onclick="advanceHint()" id="hint-btn"
+                                    class="text-xs font-medium text-primary hover:underline">
+                                تلميح تدريجي (1/3)
+                            </button>
+                        </div>
+                        <p id="lesson-task" class="text-sm text-slate-700 leading-7"></p>
+                        <div id="lesson-hint-box" class="hidden mt-3 p-3 bg-blue-50 border border-blue-100 rounded-md text-xs sm:text-sm text-blue-900 leading-6">
+                            <div class="font-bold mb-1">التلميحات التدريجية:</div>
+                            <ul id="lesson-hints-list" class="list-disc pr-5 space-y-1"></ul>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- محرر الكود والتحقق الصارم -->
+                <div class="bg-white border border-borderline rounded-xl overflow-hidden">
+                    <div class="px-4 py-3 bg-surface border-b border-borderline flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-slate-900">محرر الكود</span>
+                            <span id="editor-filename" class="code-editor text-xs text-slate-500 bg-white border border-borderline px-2 py-0.5 rounded">index.html</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="clearCurrentEditor()"
+                                    class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-borderline rounded-lg hover:bg-slate-50 transition-colors">
+                                مسح المحرر
+                            </button>
+                            <button type="button" onclick="validateAndRun()"
+                                    class="px-4 py-1.5 text-xs sm:text-sm font-bold text-white bg-primary hover:bg-primary-hover rounded-lg transition-colors">
+                                تشغيل والتحقق من الكود
+                            </button>
+                        </div>
+                    </div>
+
+                    <textarea id="code-editor"
+                              spellcheck="false"
+                              placeholder="اكتب الكود هنا بنفسك..."
+                              oninput="handleEditorInput()"
+                              class="code-editor w-full h-56 p-4 text-sm leading-6 text-slate-900 bg-white focus:outline-none focus:bg-slate-50/40 resize-y border-0"></textarea>
+
+                    <!-- لوحة التغذية الراجعة والتصحيح المباشر -->
+                    <div id="feedback-panel" class="hidden border-t border-borderline p-4 text-sm leading-7">
+                        <div class="flex items-start gap-2.5">
+                            <span id="feedback-icon" class="font-bold text-base shrink-0 mt-0.5"></span>
+                            <div class="flex-1">
+                                <p id="feedback-title" class="font-bold mb-1"></p>
+                                <div id="feedback-details" class="space-y-1 text-xs sm:text-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المعاينة المباشرة (تظهر للغات HTML و CSS و JavaScript) -->
+                <div id="preview-wrapper" class="hidden bg-white border border-borderline rounded-xl overflow-hidden">
+                    <div class="px-4 py-2 bg-surface border-b border-borderline text-xs font-bold text-slate-600">
+                        المعاينة المباشرة للكود
+                    </div>
+                    <iframe id="preview-frame" title="معاينة الكود" sandbox="allow-scripts" class="w-full h-48 bg-white border-0"></iframe>
+                </div>
+
+                <!-- التنقل بين الدروس (لا يوجد زر تخطي أو إتمام بدون كود صحيح) -->
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <button type="button" id="prev-lesson-btn" onclick="goAdjacent(-1)"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-borderline rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                        الدرس السابق
+                    </button>
+                    <p class="text-xs text-slate-500 text-center hidden sm:block">
+                        يُحتسب الدرس مكتملاً فقط بعد كتابة الكود الصحيح والضغط على «تشغيل والتحقق من الكود».
+                    </p>
+                    <button type="button" id="next-lesson-btn" onclick="goAdjacent(1)"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-borderline rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                        الدرس التالي
+                    </button>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- قسم تواصل معنا أسفل الصفحة -->
+    <footer class="mt-12 border-t border-borderline bg-surface">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <h2 class="text-base font-bold text-slate-900 mb-3">تواصل معنا</h2>
+            <div class="space-y-2 text-sm text-slate-700 leading-7">
+                <p>
+                    تواصل معنا عبر الانستغرام
+                    <br class="sm:hidden">
+                    <a href="https://www.instagram.com/codedigitalofficiel/" target="_blank" rel="noopener noreferrer"
+                       class="text-primary hover:underline font-medium break-all" dir="ltr">
+                        https://www.instagram.com/codedigitalofficiel/
+                    </a>
+                </p>
+                <p>
+                    او عبر التيكتوك
+                    <br class="sm:hidden">
+                    <a href="https://www.tiktok.com/@code.digital.offi" target="_blank" rel="noopener noreferrer"
+                       class="text-primary hover:underline font-medium break-all" dir="ltr">
+                        https://www.tiktok.com/@code.digital.offi
+                    </a>
+                </p>
+            </div>
+            <p class="text-xs text-slate-500 mt-6">XTRA-TIRA للتعليم عن بعد — فرع البرمجة</p>
+        </div>
+    </footer>
+
+    <!-- نافذة التهنئة عند إكمال لغة واحدة -->
+    <div id="lang-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4">
+        <div class="bg-white border border-borderline rounded-xl max-w-md w-full p-6 text-center shadow-lg">
+            <div class="w-12 h-12 rounded-full bg-green-50 border border-green-200 text-success text-2xl font-bold flex items-center justify-center mx-auto mb-3">✓</div>
+            <h3 id="lang-modal-title" class="text-lg font-extrabold text-slate-900 mb-2"></h3>
+            <p id="lang-modal-body" class="text-sm text-slate-600 leading-7 mb-5"></p>
+            <button type="button" onclick="closeLangModal()"
+                    class="w-full py-2.5 text-sm font-bold text-white bg-primary hover:bg-primary-hover rounded-lg transition-colors">
+                متابعة التعلم
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة الاحتفال الكبرى عند إتمام جميع اللغات (60 / 60) -->
+    <div id="graduation-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+        <div class="bg-white border border-borderline rounded-xl max-w-lg w-full p-7 text-center shadow-xl">
+            <div class="w-14 h-14 rounded-full bg-green-100 border border-green-300 text-success text-3xl flex items-center justify-center mx-auto mb-4">★</div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-8 mb-3">
+                مبرووك اصبحت مبرمج بدائي فان نالت اعجابك الدورة يرجى التواصل مع مطور
+            </h3>
+            <a href="https://www.instagram.com/codedigitalofficiel/" target="_blank" rel="noopener noreferrer"
+               class="inline-block text-sm font-bold text-primary hover:underline mb-6 break-all" dir="ltr">
+                https://www.instagram.com/codedigitalofficiel/
+            </a>
+            <div class="flex flex-col sm:flex-row gap-2 justify-center">
+                <a href="https://www.instagram.com/codedigitalofficiel/" target="_blank" rel="noopener noreferrer"
+                   class="px-5 py-2.5 text-sm font-bold text-white bg-primary hover:bg-primary-hover rounded-lg transition-colors">
+                    التواصل مع المطور عبر إنستغرام
+                </a>
+                <button type="button" onclick="closeGraduationModal()"
+                        class="px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-borderline rounded-lg hover:bg-slate-50">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد إعادة تعيين التقدم -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4">
+        <div class="bg-white border border-borderline rounded-xl max-w-sm w-full p-6 shadow-lg">
+            <h3 class="text-base font-bold text-slate-900 mb-2">إعادة تعيين التقدم</h3>
+            <p class="text-sm text-slate-600 leading-6 mb-5">
+                هل أنت متأكد من مسح جميع الدروس المكتملة والأكواد المحفوظة والبدء من الصفر؟
+            </p>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeResetModal()"
+                        class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-borderline rounded-lg hover:bg-slate-50">
+                    إلغاء
+                </button>
+                <button type="button" onclick="confirmReset()"
+                        class="px-4 py-2 text-sm font-bold text-white bg-danger hover:bg-red-700 rounded-lg">
+                    نعم، أعد التعيين
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'xtra_tira_60_lessons_v1';
+
+        // تعريف اللغات الست
+        const LANGUAGES = [
+            { id: 'html', name: 'HTML', file: 'index.html', preview: true },
+            { id: 'css', name: 'CSS', file: 'style.css', preview: true },
+            { id: 'js', name: 'JavaScript', file: 'app.js', preview: true },
+            { id: 'python', name: 'Python', file: 'main.py', preview: false },
+            { id: 'php', name: 'PHP', file: 'index.php', preview: false },
+            { id: 'sql', name: 'SQL', file: 'query.sql', preview: false }
+        ];
+
+        // المنهج الكامل: 6 لغات × 10 دروس = 60 درساً
+        // كل درس يحتوي على درس توضيحي للمبتدئ + قواعد تحقق دقيقة + تلميحات تدريجية
+        const RAW_CURRICULUM = {
+            html: [
+                {
+                    id: 'html-1', title: 'هيكل الصفحة الأساسي',
+                    explanation: 'تُكتب أي صفحة ويب قياسية داخل الوسم <code>&lt;html&gt;</code>، وبداخله قسمان رئيسيان: <code>&lt;head&gt;</code> لمعلومات الصفحة و<code>&lt;body&gt;</code> للمحتوى المرئي.',
+                    task: 'اكتب هيكل صفحة HTML يحتوي على الوسوم: <html> و <head> و <body>.',
+                    hint: 'مثال: <html><head></head><body>مرحباً</body></html>',
+                    analogy: 'تخيّل الصفحة كمنزل: <html> هو قطعة الأرض، و<head> هو لوحة العدادات والإعدادات المخفية، و<body> هو الغرف التي يراها الضيوف.',
+                    breakdown: ['<html> و</html> يحددان بداية ونهاية الصفحة.', '<head> و</head> يحفظان معلومات الصفحة.', '<body> و</body> يحتويان على ما يظهر للمستخدم.'],
+                    example: '<html>\n  <head><title>صفحتي</title></head>\n  <body>أهلاً بك</body>\n</html>',
+                    mistakes: ['نسيان الشرطة المائلة / في وسم الإغلاق مثل </body>.', 'وضع النص خارج <body> أو كتابة الوسوم بالعربية.'],
+                    rules: [
+                        { test: /<html[^>]*>/i, msg: 'ينقصك وسم البداية <html>.' },
+                        { test: /<\/html>/i, msg: 'لا تنسَ إغلاق وسم </html>.' },
+                        { test: /<head[^>]*>[\s\S]*<\/head>/i, msg: 'يجب إضافة وسم <head> وإغلاقه بـ </head>.' },
+                        { test: /<body[^>]*>[\s\S]*<\/body>/i, msg: 'يجب إضافة وسم <body> وإغلاقه بـ </body>.' }
+                    ]
+                },
+                {
+                    id: 'html-2', title: 'العناوين (Headings)',
+                    explanation: 'تبدأ العناوين من <code>&lt;h1&gt;</code> للعنوان الرئيسي الأكبر حتى <code>&lt;h6&gt;</code> للعناوين الفرعية الصغيرة.',
+                    task: 'اكتب عنواناً رئيسياً باستخدام <h1> وعنواناً فرعياً باستخدام <h2>.',
+                    hint: 'مثال: <h1>مرحباً</h1><h2>درس HTML</h2>',
+                    analogy: 'مثل الجريدة: <h1> هو عنوان الصفحة الأولى الكبير، و<h2> هو عنوان القسم الداخلي.',
+                    breakdown: ['<h1> يمثل العنوان الأهم والأكبر.', '<h2> يمثل عنواناً فرعياً أصغر منه.'],
+                    example: '<h1>دليل البرمجة</h1>\n<h2>الدرس الثاني</h2>',
+                    mistakes: ['إغلاق <h1> بـ </h2> بدلاً من </h1>.', 'ترك الوسم فارغاً بدون نص.'],
+                    rules: [
+                        { test: /<h1[^>]*>[\s\S]+<\/h1>/i, msg: 'اكتب وسم <h1> وضع بداخله نصاً ثم أغلقه بـ </h1>.' },
+                        { test: /<h2[^>]*>[\s\S]+<\/h2>/i, msg: 'اكتب وسم <h2> وضع بداخله نصاً ثم أغلقه بـ </h2>.' }
+                    ]
+                },
+                {
+                    id: 'html-3', title: 'الفقرات النصية (Paragraphs)',
+                    explanation: 'نستخدم الوسم <code>&lt;p&gt;</code> لتنظيم النصوص داخل فقرات واضحة ومنفصلة.',
+                    task: 'اكتب فقرة نصية باستخدام الوسم <p> وبداخلها أي جملة عربية أو إنجليزية.',
+                    hint: 'مثال: <p>أنا أتعلم البرمجة الآن.</p>',
+                    analogy: 'يشبه فقرة في كتاب تبدأ بسطر جديد وتنتهي بنقطة.',
+                    breakdown: ['<p> يبدأ الفقرة.', 'النص بين الوسمين هو محتوى الفقرة.', '</p> يغلق الفقرة.'],
+                    example: '<p>أتعلم كتابة الكود خطوة بخطوة.</p>',
+                    mistakes: ['نسيان إغلاق </p>.', 'استخدام علامات اقتباس حول الوسم نفسه.'],
+                    rules: [
+                        { test: /<p[^>]*>/i, msg: 'ينقصك فتح وسم الفقرة <p>.' },
+                        { test: /<\/p>/i, msg: 'لا تنسَ إغلاق وسم الفقرة بـ </p>.' },
+                        { test: /<p[^>]*>\s*[^<\s][\s\S]*<\/p>/i, msg: 'الفقرة فارغة؛ اكتب بعض النص داخل الوسم <p>.' }
+                    ]
+                },
+                {
+                    id: 'html-4', title: 'الروابط التشعبية (Links)',
+                    explanation: 'يُنشئ الوسم <code>&lt;a&gt;</code> رابطاً قابلاً للنقر، وتحدد الخاصية <code>href</code> عنوان الوجهة.',
+                    task: 'أنشئ رابطاً باستخدام <a> مع الخاصية href يشير إلى موقع مثل https://example.com.',
+                    hint: 'مثال: <a href="https://example.com">اضغط هنا</a>',
+                    analogy: 'يشبه لافتة طريق تخبرك أين ستذهب عند الضغط عليها.',
+                    breakdown: ['<a> هو وسم الرابط.', 'href="..." يحدد العنوان.', 'النص بين الوسمين هو ما يظهر للزائر.'],
+                    example: '<a href="https://example.com">زيارة الموقع</a>',
+                    mistakes: ['كتابة hrf بدلاً من href.', 'نسيان علامتي التنصيص حول الرابط.'],
+                    rules: [
+                        { test: /<a\b[^>]*>/i, msg: 'استخدم الوسم <a> لإنشاء رابط.' },
+                        { test: /href\s*=\s*["'][^"']+["']/i, msg: 'أضف الخاصية href مع رابط داخل علامات تنصيص مثل href="https://example.com".' },
+                        { test: /<\/a>/i, msg: 'أغلق وسم الرابط بـ </a>.' }
+                    ]
+                },
+                {
+                    id: 'html-5', title: 'إدراج الصور (Images)',
+                    explanation: 'نُدرج الصور بالوسم <code>&lt;img&gt;</code> وهو وسم ذاتي الإغلاق يحتاج الخاصية <code>src</code> لمسار الصورة و<code>alt</code> للنص البديل.',
+                    task: 'اكتب وسم صورة <img> يحتوي على الخاصيتين src و alt.',
+                    hint: 'مثال: <img src="logo.png" alt="شعار الموقع">',
+                    analogy: 'مثل إطار صورة تضع فيه مسار الصورة (src) ووصفاً لها (alt) لو انقطع الإنترنت.',
+                    breakdown: ['<img> يعرض الصورة.', 'src يحدد مكان الصورة.', 'alt يصف الصورة كنص بديل.'],
+                    example: '<img src="photo.jpg" alt="صورة توضيحية">',
+                    mistakes: ['حذف alt أو تركه فارغاً.', 'كتابة img بالشكل الخاطئ image.'],
+                    rules: [
+                        { test: /<img\b[^>]*>/i, msg: 'استخدم الوسم <img> لإدراج صورة.' },
+                        { test: /src\s*=\s*["'][^"']+["']/i, msg: 'أضف الخاصية src لتحديد رابط أو اسم الصورة.' },
+                        { test: /alt\s*=\s*["'][^"']+["']/i, msg: 'أضف الخاصية alt لوصف الصورة في حال لم تُحمّل.' }
+                    ]
+                },
+                {
+                    id: 'html-6', title: 'القوائم (Lists)',
+                    explanation: 'لعمل قائمة غير مرتبة نستخدم <code>&lt;ul&gt;</code> وبداخلها عناصر <code>&lt;li&gt;</code>.',
+                    task: 'أنشئ قائمة <ul> تحتوي على عنصرين <li> على الأقل.',
+                    hint: 'مثال: <ul><li>HTML</li><li>CSS</li></ul>',
+                    analogy: 'تشبه قائمة المشتريات التي تكتب فيها كل غرض في سطر بنقطة.',
+                    breakdown: ['<ul> تحيط بالقائمة كاملة.', 'كل <li> يمثل عنصراً واحداً داخلها.'],
+                    example: '<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>',
+                    mistakes: ['وضع <li> خارج <ul>.', 'إضافة عنصر واحد فقط.'],
+                    rules: [
+                        { test: /<ul[^>]*>[\s\S]*<\/ul>/i, msg: 'ينقصك وسم القائمة <ul> ... </ul>.' },
+                        { test: /(<li[^>]*>[\s\S]*?<\/li>[\s\S]*){2,}/i, msg: 'أضف عنصرين <li>...</li> على الأقل داخل القائمة.' }
+                    ]
+                },
+                {
+                    id: 'html-7', title: 'الجداول (Tables)',
+                    explanation: 'يتكوّن الجدول في HTML من <code>&lt;table&gt;</code>، والصفوف من <code>&lt;tr&gt;</code>، والخلايا من <code>&lt;td&gt;</code> أو <code>&lt;th&gt;</code> للعناوين.',
+                    task: 'اكتب جدولاً <table> يحتوي على صف <tr> وبداخله خلية <td> أو <th>.',
+                    hint: 'مثال: <table><tr><td>الاسم</td><td>العمر</td></tr></table>',
+                    analogy: 'يشبه جدول الحصص المدرسية: صفوف أفقية وخانات للبيانات.',
+                    breakdown: ['<table> يبدأ الجدول.', '<tr> يمثل صفاً.', '<td> أو <th> يمثل خلية داخل الصف.'],
+                    example: '<table>\n  <tr><th>المادة</th><td>البرمجة</td></tr>\n</table>',
+                    mistakes: ['وضع <td> مباشرة داخل <table> بدون <tr>.', 'نسيان إغلاق </table>.'],
+                    rules: [
+                        { test: /<table[^>]*>[\s\S]*<\/table>/i, msg: 'استخدم الوسم <table> ... </table>.' },
+                        { test: /<tr[^>]*>[\s\S]*<\/tr>/i, msg: 'أضف صفاً داخل الجدول باستخدام <tr> ... </tr>.' },
+                        { test: /<(td|th)[^>]*>[\s\S]*?<\/(td|th)>/i, msg: 'أضف خلية بيانات <td> أو خلية عنوان <th> داخل الصف.' }
+                    ]
+                },
+                {
+                    id: 'html-8', title: 'النماذج وحقول الإدخال (Forms)',
+                    explanation: 'تُجمع بيانات المستخدم عبر <code>&lt;form&gt;</code>، ونضيف الحقول باستخدام <code>&lt;input&gt;</code> وزر الإرسال باستخدام <code>&lt;button&gt;</code>.',
+                    task: 'أنشئ نموذجاً <form> يحتوي على حقل <input> وزر <button>.',
+                    hint: 'مثال: <form><input type="text"><button>إرسال</button></form>',
+                    analogy: 'تشبه استمارة التسجيل الورقية: خانة لكتابة الاسم وزر لتسليمها.',
+                    breakdown: ['<form> يجمع حقول النموذج.', '<input> يفتح خانة إدخال.', '<button> يضيف زر الإرسال.'],
+                    example: '<form>\n  <input type="text" placeholder="الاسم">\n  <button>إرسال</button>\n</form>',
+                    mistakes: ['نسيان وضع <input> و<button> داخل <form>.', 'عدم إغلاق </form>.'],
+                    rules: [
+                        { test: /<form[^>]*>[\s\S]*<\/form>/i, msg: 'ضع العناصر داخل وسم <form> ... </form>.' },
+                        { test: /<input\b[^>]*>/i, msg: 'أضف حقل إدخال باستخدام <input>.' },
+                        { test: /<button[^>]*>[\s\S]*<\/button>/i, msg: 'أضف زر إرسال باستخدام <button>...</button>.' }
+                    ]
+                },
+                {
+                    id: 'html-9', title: 'الوسوم الدلالية (Semantic Tags)',
+                    explanation: 'الوسوم الدلالية مثل <code>&lt;header&gt;</code> و<code>&lt;main&gt;</code> و<code>&lt;footer&gt;</code> تعطي الصفحة هيكلاً مفهوماً للمتصفحات ومحركات البحث.',
+                    task: 'اكتب صفحة تحتوي على <header> و <main> و <footer>.',
+                    hint: 'مثال: <header>الرأس</header><main>المحتوى</main><footer>التذييل</footer>',
+                    analogy: 'مثل تقسيم المجلة إلى غلاف علوي، ومقال رئيسي، وحاشية سفلية.',
+                    breakdown: ['<header> للمقدمة.', '<main> للمحتوى الأساسي.', '<footer> للخاتمة والروابط.'],
+                    example: '<header>الرأس</header>\n<main>المحتوى</main>\n<footer>التذييل</footer>',
+                    mistakes: ['استخدام أسماء عربية للوسوم بدلاً من الوسوم القياسية.', 'تداخل الإغلاق بشكل خاطئ.'],
+                    rules: [
+                        { test: /<header[^>]*>[\s\S]*<\/header>/i, msg: 'ينقصك الوسم <header> ... </header>.' },
+                        { test: /<main[^>]*>[\s\S]*<\/main>/i, msg: 'ينقصك الوسم <main> ... </main>.' },
+                        { test: /<footer[^>]*>[\s\S]*<\/footer>/i, msg: 'ينقصك الوسم <footer> ... </footer>.' }
+                    ]
+                },
+                {
+                    id: 'html-10', title: 'المشروع المصغر: صفحة شخصية',
+                    explanation: 'الآن نجمع كل ما تعلمناه في HTML لبناء صفحة شخصية صغيرة تحتوي على عنوان وفقرة ورابط.',
+                    task: 'اكتب كود HTML يحتوي على <h1> و <p> ورابط <a href="...">.',
+                    hint: 'مثال: <h1>اسمي</h1><p>مبرمج مبتدئ</p><a href="https://example.com">موقعي</a>',
+                    analogy: 'بطاقة تعريف رقمية تجمع اسمك، نبذة عنك، ورابط تواصلك.',
+                    breakdown: ['<h1> يعرض اسمك.', '<p> يشرح اهتمامك.', '<a href="..."> يربط بصفحتك.'],
+                    example: '<h1>ياسين</h1>\n<p>أتعلم برمجة الويب.</p>\n<a href="https://example.com">حسابي</a>',
+                    mistakes: ['نسيان href داخل <a>.', 'ترك العنوان أو الفقرة فارغة.'],
+                    rules: [
+                        { test: /<h1[^>]*>[\s\S]+<\/h1>/i, msg: 'أضف عنواناً رئيسياً <h1>...</h1>.' },
+                        { test: /<p[^>]*>[\s\S]+<\/p>/i, msg: 'أضف فقرة تعريفية <p>...</p>.' },
+                        { test: /<a\b[^>]*href\s*=\s*["'][^"']+["'][^>]*>[\s\S]+<\/a>/i, msg: 'أضف رابطاً <a href="...">...</a>.' }
+                    ]
+                }
+            ],
+            css: [
+                {
+                    id: 'css-1', title: 'تلوين النصوص (Colors)',
+                    explanation: 'نستخدم الخاصية <code>color</code> في CSS لتغيير لون الخط لأي عنصر مثل <code>h1</code> أو <code>p</code>.',
+                    task: 'اكتب قاعدة CSS لعنصر h1 تغير لون النص باستخدام الخاصية color.',
+                    hint: 'مثال: h1 { color: blue; } أو h1 { color: #2563eb; }',
+                    analogy: 'مثل اختيار قلم تلوين بلون مختلف لكتابة العنوان.',
+                    breakdown: ['h1 يحدد العنصر.', '{ } يضم التنسيقات.', 'color: blue; يحدد لون الخط.'],
+                    example: 'h1 {\n  color: #2563eb;\n}',
+                    mistakes: ['كتابة colour بالحرف u.', 'نسيان النقطتين : أو القوس }.'],
+                    rules: [
+                        { test: /[a-z0-9.#\-]+\s*\{/i, msg: 'اكتب المحدد ثم افتح قوسين متعرجين { }.' },
+                        { test: /color\s*:\s*[^;}\s]+/i, msg: 'أضف خاصية color متبوعة بلون مثل blue أو #2563eb.' },
+                        { test: /\}/, msg: 'لا تنسَ إغلاق القوس المتعرج }.' }
+                    ]
+                },
+                {
+                    id: 'css-2', title: 'لون الخلفية (Background)',
+                    explanation: 'لتغيير لون خلفية العنصر أو الصفحة كاملة نستخدم <code>background-color</code> أو <code>background</code>.',
+                    task: 'اكتب قاعدة CSS تعين لون خلفية لـ body باستخدام background-color.',
+                    hint: 'مثال: body { background-color: #f8fafc; }',
+                    analogy: 'مثل دهان جدران الغرفة بلون هادئ قبل تعليق اللوحات.',
+                    breakdown: ['body يستهدف كامل الصفحة.', 'background-color يغيّر لون الخلفية.'],
+                    example: 'body {\n  background-color: #f8fafc;\n}',
+                    mistakes: ['كتابة background_color بالشرطة السفلية.', 'نسيان إغلاق }.'],
+                    rules: [
+                        { test: /body\s*\{/i, msg: 'استهدف عنصر body في القاعدة.' },
+                        { test: /background(-color)?\s*:\s*[^;}\s]+/i, msg: 'استخدم الخاصية background-color مع قيمة لون.' },
+                        { test: /\}/, msg: 'أغلق القوس المتعرج }.' }
+                    ]
+                },
+                {
+                    id: 'css-3', title: 'الخطوط والحجم (Fonts)',
+                    explanation: 'تتحكم <code>font-size</code> في حجم النص، بينما تحدد <code>font-family</code> نوع الخط.',
+                    task: 'اكتب قاعدة CSS لـ p تحتوي على font-size و font-family.',
+                    hint: 'مثال: p { font-size: 16px; font-family: Arial; }',
+                    analogy: 'مثل اختيار مقاس الخط ونوعه في برنامج الكتابة.',
+                    breakdown: ['font-size يحدد حجم الحروف.', 'font-family يحدد شكل الخط.'],
+                    example: 'p {\n  font-size: 16px;\n  font-family: Tajawal, sans-serif;\n}',
+                    mistakes: ['نسيان وحدة القياس مثل px في font-size.', 'وضع نقطتين بعد font-family بشكل خاطئ.'],
+                    rules: [
+                        { test: /font-size\s*:\s*[^;}\s]+/i, msg: 'أضف الخاصية font-size مع قيمة مثل 16px.' },
+                        { test: /font-family\s*:\s*[^;}]+/i, msg: 'أضف الخاصية font-family مثل Arial أو Tajawal.' }
+                    ]
+                },
+                {
+                    id: 'css-4', title: 'الحشوة والهوامش (Padding & Margin)',
+                    explanation: '<code>padding</code> يضيف مساحة داخلية حول المحتوى، بينما <code>margin</code> يضيف مسافة خارجية بين العنصر وما حوله.',
+                    task: 'اكتب قاعدة CSS لكلاس .box تحتوي على padding و margin.',
+                    hint: 'مثال: .box { padding: 16px; margin: 10px; }',
+                    analogy: 'padding هو الإسفنج داخل علبة الهاتف، وmargin هو المسافة بين علبتين على الطاولة.',
+                    breakdown: ['.box يستهدف كل عنصر يحمل class="box".', 'padding مسافة داخلية.', 'margin مسافة خارجية.'],
+                    example: '.box {\n  padding: 16px;\n  margin: 12px;\n}',
+                    mistakes: ['نسيان النقطة . قبل اسم الكلاس box.', 'الخلط بين padding وmargin.'],
+                    rules: [
+                        { test: /padding\s*:\s*[^;}\s]+/i, msg: 'أضف الخاصية padding بقيمة مثل 16px.' },
+                        { test: /margin\s*:\s*[^;}\s]+/i, msg: 'أضف الخاصية margin بقيمة مثل 10px.' }
+                    ]
+                },
+                {
+                    id: 'css-5', title: 'الإطارات والزوايا (Borders)',
+                    explanation: 'تُضاف الحدود عبر <code>border</code> وتُنعّم الزوايا عبر <code>border-radius</code>.',
+                    task: 'اكتب قاعدة CSS تحتوي على border و border-radius.',
+                    hint: 'مثال: .card { border: 1px solid #e2e8f0; border-radius: 8px; }',
+                    analogy: 'مثل إطار الصورة وتدوير حوافها حتى لا تكون حادة.',
+                    breakdown: ['border يحدد السمك والنوع واللون.', 'border-radius يدوّر الزوايا.'],
+                    example: '.card {\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n}',
+                    mistakes: ['نسيان كلمة solid في border.', 'كتابة border_radius بالشرطة السفلية.'],
+                    rules: [
+                        { test: /border\s*:\s*[^;}]+/i, msg: 'أضف الخاصية border مثل 1px solid #ccc.' },
+                        { test: /border-radius\s*:\s*[^;}\s]+/i, msg: 'أضف الخاصية border-radius مثل 8px.' }
+                    ]
+                },
+                {
+                    id: 'css-6', title: 'الترتيب بالـ Flexbox',
+                    explanation: 'يسمح <code>display: flex</code> بترتيب العناصر أفقياً أو عمودياً وموازنتها بسهولة باستخدام <code>justify-content</code>.',
+                    task: 'اكتب قاعدة CSS تستخدم display: flex مع justify-content.',
+                    hint: 'مثال: .row { display: flex; justify-content: space-between; }',
+                    analogy: 'مثل صف طلاب يقفون بانتظام مع توزيع المسافات بينهم تلقائياً.',
+                    breakdown: ['display: flex يفعّل الترتيب المرن.', 'justify-content يوزع العناصر أفقياً.'],
+                    example: '.row {\n  display: flex;\n  justify-content: center;\n}',
+                    mistakes: ['كتابة flex-box بدلاً من flex.', 'نسيان الفاصلة المنقوطة ;.'],
+                    rules: [
+                        { test: /display\s*:\s*flex/i, msg: 'اكتب display: flex; لتفعيل نظام Flexbox.' },
+                        { test: /justify-content\s*:\s*[^;}\s]+/i, msg: 'أضف justify-content مثل center أو space-between.' }
+                    ]
+                },
+                {
+                    id: 'css-7', title: 'الشبكات (CSS Grid)',
+                    explanation: 'نظام <code>display: grid</code> مثالي لبناء الأعمدة والبطاقات المنظمة عبر <code>grid-template-columns</code>.',
+                    task: 'اكتب قاعدة CSS تستخدم display: grid و grid-template-columns.',
+                    hint: 'مثال: .grid { display: grid; grid-template-columns: 1fr 1fr; }',
+                    analogy: 'مثل رف كتب مقسّم إلى أعمدة متساوية.',
+                    breakdown: ['display: grid يفعّل الشبكة.', 'grid-template-columns يحدد عدد وعرض الأعمدة.'],
+                    example: '.grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n}',
+                    mistakes: ['نسيان تعريف grid-template-columns.', 'إغلاق القوس بشكل خاطئ.'],
+                    rules: [
+                        { test: /display\s*:\s*grid/i, msg: 'استخدم display: grid; لتفعيل نظام الشبكة.' },
+                        { test: /grid-template-columns\s*:\s*[^;}]+/i, msg: 'أضف grid-template-columns لتحديد الأعمدة.' }
+                    ]
+                },
+                {
+                    id: 'css-8', title: 'تأثير التمرير (Hover)',
+                    explanation: 'نستخدم <code>:hover</code> لتغيير مظهر الزر أو الرابط عندما يمرّر المستخدم مؤشر الفأرة فوقه.',
+                    task: 'اكتب قاعدة CSS لحالة :hover تغير background أو color.',
+                    hint: 'مثال: button:hover { background-color: #1d4ed8; }',
+                    analogy: 'مثل إضاءة زر المصعد عندما تقترب إصبعك منه.',
+                    breakdown: [':hover تعني عند مرور المؤشر.', 'بداخلها نكتب اللون الجديد.'],
+                    example: 'button:hover {\n  background-color: #1d4ed8;\n}',
+                    mistakes: ['ترك مسافة بين button و:hover.', 'نسيان النقطتين :.'],
+                    rules: [
+                        { test: /:hover\s*\{/i, msg: 'استخدم المحدد :hover مثل button:hover { ... }.' },
+                        { test: /(background(-color)?|color)\s*:\s*[^;}\s]+/i, msg: 'غيّر لون الخلفية أو النص داخل قاعدة :hover.' }
+                    ]
+                },
+                {
+                    id: 'css-9', title: 'التجاوب مع الجوال (Media Query)',
+                    explanation: 'تتيح <code>@media</code> تغيير التنسيق حسب عرض الشاشة، وهو أساس التصميم المتجاوب.',
+                    task: 'اكتب استعلام @media يحتوي على max-width.',
+                    hint: 'مثال: @media (max-width: 600px) { body { font-size: 14px; } }',
+                    analogy: 'مثل عدسة تتكيف تلقائياً بين شاشة هاتف صغيرة وشاشة حاسوب كبيرة.',
+                    breakdown: ['@media تبدأ قاعدة التجاوب.', '(max-width: 600px) تحدد الشاشات الصغيرة.'],
+                    example: '@media (max-width: 600px) {\n  body { font-size: 14px; }\n}',
+                    mistakes: ['نسيان الأقواس حول max-width.', 'عدم إغلاق القوس الخارجي لـ @media.'],
+                    rules: [
+                        { test: /@media/i, msg: 'ابدأ الاستعلام بـ @media.' },
+                        { test: /max-width\s*:\s*\d+px/i, msg: 'حدد عرض الشاشة مثل (max-width: 600px).' }
+                    ]
+                },
+                {
+                    id: 'css-10', title: 'المشروع المصغر: تنسيق بطاقة',
+                    explanation: 'نجمع أهم خصائص CSS لتنسيق بطاقة أنيقة وبسيطة.',
+                    task: 'اكتب قاعدة CSS لكلاس .card تحتوي على background و padding و border-radius.',
+                    hint: 'مثال: .card { background: white; padding: 20px; border-radius: 10px; }',
+                    analogy: 'تصميم بطاقة تعريف متكاملة من حيث الخلفية والمساحة الداخلية والحواف.',
+                    breakdown: ['.card تحدد البطاقة.', 'background وpadding وborder-radius تضبط شكلها.'],
+                    example: '.card {\n  background: #ffffff;\n  padding: 20px;\n  border-radius: 10px;\n}',
+                    mistakes: ['نسيان النقطة . قبل card.', 'نسيان الفواصل المنقوطة بين الخصائص.'],
+                    rules: [
+                        { test: /\.card\s*\{/i, msg: 'استهدف الكلاس .card.' },
+                        { test: /background(-color)?\s*:\s*[^;}\s]+/i, msg: 'أضف لون خلفية background.' },
+                        { test: /padding\s*:\s*[^;}\s]+/i, msg: 'أضف حشوة داخلية padding.' },
+                        { test: /border-radius\s*:\s*[^;}\s]+/i, msg: 'أضف border-radius لتنعيم الزوايا.' }
+                    ]
+                }
+            ],
+            js: [
+                {
+                    id: 'js-1', title: 'المتغيرات والطباعة (Variables)',
+                    explanation: 'نعرّف المتغيرات في JavaScript باستخدام <code>let</code> أو <code>const</code>، ونطبع القيم باستخدام <code>console.log()</code>.',
+                    task: 'عرّف متغيراً باستخدام let أو const ثم اطبعه باستخدام console.log().',
+                    hint: 'مثال: let name = "Ahmed"; console.log(name);',
+                    analogy: 'المتغير صندوق عليه ملصق (اسم)، وconsole.log يعرض ما بداخله.',
+                    breakdown: ['let أو const ينشئ الصندوق.', '= يضع القيمة داخله.', 'console.log يطبعها.'],
+                    example: 'let name = "Ahmed";\nconsole.log(name);',
+                    mistakes: ['طباعة متغير لم يُعرّف بعد.', 'نسيان علامات التنصيص للنص.'],
+                    rules: [
+                        { test: /\b(let|const)\s+[a-z_$][\w$]*\s*=/i, msg: 'عرّف متغيراً مثل let name = "Ahmed";' },
+                        { test: /console\.log\s*\([^)]+\)/i, msg: 'استخدم console.log(...) لطباعة القيمة.' }
+                    ]
+                },
+                {
+                    id: 'js-2', title: 'أنواع البيانات (Data Types)',
+                    explanation: 'أهم أنواع البيانات هي: النصوص (Strings) داخل تنصيص، الأرقام (Numbers)، والقيم المنطقية (true / false).',
+                    task: 'عرّف متغيراً نصياً وآخر رقمياً في JavaScript.',
+                    hint: 'مثال: let title = "JS"; let age = 12;',
+                    analogy: 'الرقم يُستخدم للحساب، والنص يُستخدم للكتابة والرسائل.',
+                    breakdown: ['النص يوضع بين "..." أو \'...\'.', 'الرقم يُكتب مباشرة بدون تنصيص.'],
+                    example: 'let course = "JavaScript";\nlet lessons = 10;',
+                    mistakes: ['وضع الرقم داخل تنصيص فيصبح نصاً وليس رقماً.'],
+                    rules: [
+                        { test: /["'][^"']+["']/, msg: 'أضف قيمة نصية داخل علامات تنصيص "..." .' },
+                        { test: /=\s*\d+(\.\d+)?/, msg: 'أضف قيمة رقمية لمتغير مثل let age = 12;' }
+                    ]
+                },
+                {
+                    id: 'js-3', title: 'العمليات الحسابية (Operators)',
+                    explanation: 'تدعم JavaScript الجمع <code>+</code> والطرح <code>-</code> والضرب <code>*</code> والقسمة <code>/</code>.',
+                    task: 'اكتب عملية حسابية تجمع فيها رقمين أو متغيرين وتخزن الناتج.',
+                    hint: 'مثال: let sum = 5 + 3;',
+                    analogy: 'آلة حاسبة تخزن النتيجة في متغير لاستخدامها لاحقاً.',
+                    breakdown: ['+ للجمع، - للطرح، * للضرب، / للقسمة.'],
+                    example: 'let total = 12 + 8;',
+                    mistakes: ['استخدام علامة × بدلاً من *.'],
+                    rules: [
+                        { test: /\b(let|const)\s+[a-z_$][\w$]*\s*=\s*[^;\n]*[\+\-\*\/][^;\n]*/i, msg: 'اكتب عملية حسابية باستخدام (+ أو - أو * أو /) وأسندها لمتغير.' }
+                    ]
+                },
+                {
+                    id: 'js-4', title: 'الشروط (if / else)',
+                    explanation: 'تُستخدم <code>if</code> و<code>else</code> لاتخاذ قرار في البرنامج بناءً على شرط معين.',
+                    task: 'اكتب جملة شرطية باستخدام if (...) { } و else { }.',
+                    hint: 'مثال: if (score >= 50) { console.log("نجاح"); } else { console.log("حاول مجدداً"); }',
+                    analogy: 'إذا كان الجو ماطراً احمل مظلة، وإلا فلا تحتاجها.',
+                    breakdown: ['if تتحقق من الشرط.', 'else تُنفّذ عندما لا يتحقق الشرط.'],
+                    example: 'if (score >= 10) {\n  console.log("ناجح");\n} else {\n  console.log("إعادة");\n}',
+                    mistakes: ['استخدام = واحدة للمقارنة بدلاً من >= أو ===.'],
+                    rules: [
+                        { test: /\bif\s*\([^)]+\)\s*\{/i, msg: 'اكتب الشرط بصيغة if (condition) { ... }.' },
+                        { test: /\belse\s*\{/i, msg: 'أضف فرع else { ... } للبديل.' }
+                    ]
+                },
+                {
+                    id: 'js-5', title: 'الحلقات التكرارية (for Loop)',
+                    explanation: 'تكرر حلقة <code>for</code> تنفيذ الكود عدداً محدداً من المرات.',
+                    task: 'اكتب حلقة for تطبع الأرقام أو تنفذ أمراً داخل { }.',
+                    hint: 'مثال: for (let i = 0; i < 5; i++) { console.log(i); }',
+                    analogy: 'بدلاً من كتابة الأمر 5 مرات، تطلب من العداد i أن يكرره.',
+                    breakdown: ['البداية، الشرط، ثم الزيادة i++.'],
+                    example: 'for (let i = 0; i < 3; i++) {\n  console.log(i);\n}',
+                    mistakes: ['وضع فواصل عادية بدلاً من فاصلة منقوطة ; داخل for.'],
+                    rules: [
+                        { test: /\bfor\s*\([^;]*;[^;]*;[^)]*\)\s*\{/i, msg: 'استخدم الصيغة الصحيحة للحلقة: for (let i = 0; i < 5; i++) { ... }.' }
+                    ]
+                },
+                {
+                    id: 'js-6', title: 'الدوال (Functions)',
+                    explanation: 'الدالة مجموعة أوامر نجمعها باسم واحد لإعادة استخدامها عبر <code>function</code>.',
+                    task: 'اكتب دالة باستخدام الكلمة المفتاحية function ثم اسم الدالة وأقواس { }.',
+                    hint: 'مثال: function greet() { console.log("مرحباً"); }',
+                    analogy: 'وصفة جاهزة كلما ناديت اسمها نفّذت خطواتها.',
+                    breakdown: ['function تعلن الدالة.', 'الاسم + () + { } تحتوي الأوامر.'],
+                    example: 'function welcome() {\n  console.log("أهلاً");\n}',
+                    mistakes: ['نسيان الأقواس () بعد اسم الدالة.'],
+                    rules: [
+                        { test: /\bfunction\s+[a-z_$][\w$]*\s*\([^)]*\)\s*\{[\s\S]*\}/i, msg: 'اكتب الدالة بصيغة: function myFunc() { ... }.' }
+                    ]
+                },
+                {
+                    id: 'js-7', title: 'المصفوفات (Arrays)',
+                    explanation: 'المصفوفة تخزن عدة قيم في متغير واحد باستخدام الأقواس المربعة <code>[ ]</code>.',
+                    task: 'عرّف مصفوفة تحتوي على عنصرين على الأقل.',
+                    hint: 'مثال: let langs = ["HTML", "CSS", "JS"];',
+                    analogy: 'قطار له عربات مرقمة تبدأ من 0.',
+                    breakdown: ['[ ] تحدد المصفوفة.', 'الفواصل تفصل بين العناصر.'],
+                    example: 'const skills = ["HTML", "CSS"];',
+                    mistakes: ['استخدام { } بدلاً من [ ] للمصفوفة.'],
+                    rules: [
+                        { test: /\b(let|const)\s+[a-z_$][\w$]*\s*=\s*\[[^,\]]+,[^\]]+\]/i, msg: 'عرّف مصفوفة بقيمتين مفصولتين بفاصلة مثل ["HTML", "CSS"].' }
+                    ]
+                },
+                {
+                    id: 'js-8', title: 'الكائنات (Objects)',
+                    explanation: 'الكائن يجمع خصائص العنصر على شكل أزواج <code>key: value</code> داخل <code>{ }</code>.',
+                    task: 'عرّف كائناً يحتوي على خاصية واحدة على الأقل (مفتاح وقيمة).',
+                    hint: 'مثال: let user = { name: "Ali", age: 15 };',
+                    analogy: 'بطاقة هوية فيها: الاسم، العمر، المدينة.',
+                    breakdown: ['مفتاح ثم نقطتان : ثم قيمة.'],
+                    example: 'const student = { name: "Sara", level: 1 };',
+                    mistakes: ['استخدام = بدلاً من : داخل الكائن.'],
+                    rules: [
+                        { test: /\b(let|const)\s+[a-z_$][\w$]*\s*=\s*\{\s*[a-z_$][\w$]*\s*:\s*[^}]+\}/i, msg: 'عرّف كائناً بصيغة { key: value }.' }
+                    ]
+                },
+                {
+                    id: 'js-9', title: 'التعامل مع عناصر الصفحة (DOM)',
+                    explanation: 'نصل لعناصر HTML من JavaScript باستخدام <code>document.getElementById</code> أو <code>document.querySelector</code>.',
+                    task: 'اكتب سطراً يستخدم document.getElementById أو document.querySelector.',
+                    hint: 'مثال: document.getElementById("title").textContent = "مرحباً";',
+                    analogy: 'مد يدك إلى عنصر محدد داخل الصفحة لتغيير نصه.',
+                    breakdown: ['document يمثل الصفحة.', 'getElementById يختار العنصر بالمعرّف.'],
+                    example: 'document.getElementById("title").textContent = "تم";',
+                    mistakes: ['كتابة Document بحرف كبير أو خطأ في الإملاء.'],
+                    rules: [
+                        { test: /document\.(getElementById|querySelector)\s*\(\s*["'][^"']+["']\s*\)/i, msg: 'استخدم document.getElementById("id") أو document.querySelector("selector").' }
+                    ]
+                },
+                {
+                    id: 'js-10', title: 'الأحداث والتفاعل (Events)',
+                    explanation: 'للاستجابة لنقر المستخدم نستخدم الدالة <code>addEventListener("click", ...)</code>.',
+                    task: 'اربط حدث click باستخدام addEventListener.',
+                    hint: 'مثال: btn.addEventListener("click", function() { console.log("تم النقر"); });',
+                    analogy: 'حارس ينتظر نقرة الزر ثم يشغّل الدالة.',
+                    breakdown: ['addEventListener يستمع للحدث.', '"click" يحدد نوع الحدث.'],
+                    example: 'btn.addEventListener("click", () => {\n  console.log("نقر");\n});',
+                    mistakes: ['نسيان علامات التنصيص حول "click".'],
+                    rules: [
+                        { test: /addEventListener\s*\(\s*["']click["']/i, msg: 'استخدم addEventListener("click", ...) للاستماع لحدث النقر.' }
+                    ]
+                }
+            ],
+            python: [
+                {
+                    id: 'py-1', title: 'الطباعة والمتغيرات (Print)',
+                    explanation: 'في Python لا نحتاج فاصلة منقوطة؛ نطبع النص عبر <code>print()</code> ونعرّف المتغير مباشرة مثل <code>name = "Ali"</code>.',
+                    task: 'اكتب متغيراً ثم اطبعه باستخدام print().',
+                    hint: 'مثال:\nname = "Ali"\nprint(name)',
+                    analogy: 'تضع اسماً في ورقة ثم تقرأه بصوت عالٍ عبر print.',
+                    breakdown: ['name = "Ali" يخزن النص.', 'print(name) يطبعه.'],
+                    example: 'name = "Ali"\nprint(name)',
+                    mistakes: ['كتابة Print بحرف كبير في البداية.'],
+                    rules: [
+                        { test: /[a-z_]\w*\s*=\s*.+/i, msg: 'عرّف متغيراً باستخدام علامة = مثل name = "Ali".' },
+                        { test: /\bprint\s*\([^)]+\)/i, msg: 'استخدم الدالة print(...) لطباعة النتيجة.' }
+                    ]
+                },
+                {
+                    id: 'py-2', title: 'النصوص (Strings)',
+                    explanation: 'تُكتب النصوص بين علامات تنصيص مفردة أو مزدوجة، ويمكن دمجها بعلامة <code>+</code>.',
+                    task: 'عرّف متغيراً نصياً واطبعه.',
+                    hint: 'مثال: msg = "Hello Python"\nprint(msg)',
+                    analogy: 'جملة محفوظة داخل علامتي اقتباس.',
+                    breakdown: ['msg متغير نصي.', 'print يعرضه.'],
+                    example: 'msg = "مرحباً بايثون"\nprint(msg)',
+                    mistakes: ['نسيان إغلاق علامة التنصيص.'],
+                    rules: [
+                        { test: /["'][^"']+["']/, msg: 'اكتب نصاً داخل علامات تنصيص "..." أو \'...\'.' },
+                        { test: /\bprint\s*\(/i, msg: 'اطبع النص باستخدام print().' }
+                    ]
+                },
+                {
+                    id: 'py-3', title: 'الأرقام والعمليات الحسابية',
+                    explanation: 'تدعم Python الحسابات المباشرة مثل <code>x = 10 + 5</code> وطباعة الناتج.',
+                    task: 'اكتب عملية حسابية في متغير واطبعها.',
+                    hint: 'مثال: result = 10 * 2\nprint(result)',
+                    analogy: 'حساب المجموع ثم عرضه على الشاشة.',
+                    breakdown: ['المعامل الحسابي يحسب القيمة.', 'print يطبعها.'],
+                    example: 'result = 10 * 2\nprint(result)',
+                    mistakes: ['نسيان طباعة النتيجة بـ print.'],
+                    rules: [
+                        { test: /=\s*.*[\+\-\*\/]/, msg: 'اكتب عملية حسابية (+ أو - أو * أو /) داخل متغير.' },
+                        { test: /\bprint\s*\(/i, msg: 'اطبع الناتج باستخدام print().' }
+                    ]
+                },
+                {
+                    id: 'py-4', title: 'القوائم (Lists)',
+                    explanation: 'تُنشأ القائمة في Python بالأقواس المربعة <code>[ ]</code> وتخزن عدة عناصر.',
+                    task: 'أنشئ قائمة تحتوي على عنصرين على الأقل.',
+                    hint: 'مثال: fruits = ["apple", "banana"]',
+                    analogy: 'سلة فيها أكثر من فاكهة.',
+                    breakdown: ['[ ] تحيط بعناصر القائمة.'],
+                    example: 'fruits = ["apple", "banana"]',
+                    mistakes: ['نسيان الفاصلة بين العناصر.'],
+                    rules: [
+                        { test: /[a-z_]\w*\s*=\s*\[[^,\]]+,[^\]]+\]/i, msg: 'أنشئ قائمة تحتوي على عنصرين مفصولين بفاصلة مثل items = [1, 2].' }
+                    ]
+                },
+                {
+                    id: 'py-5', title: 'الشروط (if / elif / else)',
+                    explanation: 'تنتهي أسطر الشروط في Python بنقطتين <code>:</code> وتعتمد على المسافة البادئة (Indentation).',
+                    task: 'اكتب شرطاً يحتوي على if و else مع النقطتين :',
+                    hint: 'مثال:\nif x > 5:\n  print("كبير")\nelse:\n  print("صغير")',
+                    analogy: 'مفترق طرق يختار مساراً واحداً حسب الشرط.',
+                    breakdown: ['if ...: يبدأ الشرط.', 'else: للبديل.'],
+                    example: 'if x > 5:\n  print("كبير")\nelse:\n  print("صغير")',
+                    mistakes: ['نسيان النقطتين : في نهاية if أو else.'],
+                    rules: [
+                        { test: /\bif\s+.+:/i, msg: 'اكتب سطر if متبوعاً بنقطتين رأسيّتين :.' },
+                        { test: /\belse\s*:/i, msg: 'أضف سطر else: للخيار البديل.' }
+                    ]
+                },
+                {
+                    id: 'py-6', title: 'الحلقات التكرارية (for / while)',
+                    explanation: 'نستخدم <code>for i in range(5):</code> لتكرار تنفيذ الأوامر.',
+                    task: 'اكتب حلقة for أو while مع النقطتين :',
+                    hint: 'مثال:\nfor i in range(3):\n  print(i)',
+                    analogy: 'عدّاد يمر على الأرقام واحداً تلو الآخر.',
+                    breakdown: ['for ... in ...: تحدد التكرار.'],
+                    example: 'for i in range(3):\n  print(i)',
+                    mistakes: ['نسيان النقطتين : في نهاية السطر.'],
+                    rules: [
+                        { test: /\b(for\s+\w+\s+in\s+.+|while\s+.+):/i, msg: 'اكتب حلقة for ... in ...: أو while ...:.' }
+                    ]
+                },
+                {
+                    id: 'py-7', title: 'الدوال (Functions)',
+                    explanation: 'نعرّف الدوال في Python باستخدام الكلمة المفتاحية <code>def</code> متبوعة باسم الدالة والنقطتين.',
+                    task: 'اكتب دالة باستخدام def مع أقواس ونقطتين :',
+                    hint: 'مثال:\ndef hello():\n  print("مرحباً")',
+                    analogy: 'أداة صغيرة تعرّفها مرة واحدة وتستعملها متى شئت.',
+                    breakdown: ['def تبدأ تعريف الدالة.'],
+                    example: 'def hello():\n  print("مرحباً")',
+                    mistakes: ['نسيان () أو : بعد اسم الدالة.'],
+                    rules: [
+                        { test: /\bdef\s+[a-z_]\w*\s*\([^)]*\)\s*:/i, msg: 'عرّف الدالة بصيغة def my_func():' }
+                    ]
+                },
+                {
+                    id: 'py-8', title: 'القواميس (Dictionaries)',
+                    explanation: 'القاموس يخزن بيانات على شكل مفتاح وقيمة داخل <code>{ }</code> مثل <code>{"name": "Ali"}</code>.',
+                    task: 'أنشئ قاموساً يحتوي على مفتاح وقيمة.',
+                    hint: 'مثال: student = {"name": "Ali", "age": 12}',
+                    analogy: 'قاموس لغوي: تبحث عن الكلمة (المفتاح) فتجد معناها (القيمة).',
+                    breakdown: ['"مفتاح": قيمة داخل { }.'],
+                    example: 'student = {"name": "Ali", "age": 12}',
+                    mistakes: ['استخدام = بدلاً من : داخل القاموس.'],
+                    rules: [
+                        { test: /[a-z_]\w*\s*=\s*\{\s*["'][^"']+["']\s*:\s*[^}]+\}/i, msg: 'أنشئ قاموساً بصيغة {"key": value}.' }
+                    ]
+                },
+                {
+                    id: 'py-9', title: 'إدخال البيانات (input)',
+                    explanation: 'تُستخدم الدالة <code>input()</code> لأخذ قيمة من المستخدم.',
+                    task: 'استخدم input() لتخزين قيمة في متغير.',
+                    hint: 'مثال: name = input("ما اسمك؟ ")',
+                    analogy: 'سؤال يظهر للمستخدم ليكتب إجابته.',
+                    breakdown: ['input(...) تقرأ المدخل وتخزنه في المتغير.'],
+                    example: 'name = input("ما اسمك؟ ")',
+                    mistakes: ['استخدام input بدون تخزينها أو بدون أقواس.'],
+                    rules: [
+                        { test: /[a-z_]\w*\s*=\s*input\s*\(/i, msg: 'خزّن نتيجة input(...) داخل متغير.' }
+                    ]
+                },
+                {
+                    id: 'py-10', title: 'المشروع المصغر: ترحيب مخصص',
+                    explanation: 'اجمع بين متغير أو شرط if وطباعة print لبناء سكربت بسيط.',
+                    task: 'اكتب سكربت Python يستخدم if و print().',
+                    hint: 'مثال:\nage = 12\nif age >= 10:\n  print("أهلاً بالمبرمج")',
+                    analogy: 'برنامج صغير يرحب بالمستخدم حسب شرطه.',
+                    breakdown: ['if يتحقق، وprint يطبع الرسالة.'],
+                    example: 'age = 12\nif age >= 10:\n  print("أهلاً")',
+                    mistakes: ['نسيان النقطتين : بعد if.'],
+                    rules: [
+                        { test: /\bif\s+.+:/i, msg: 'أضف شرطاً باستخدام if ...:' },
+                        { test: /\bprint\s*\([^)]+\)/i, msg: 'أضف أمر طباعة print(...).' }
+                    ]
+                }
+            ],
+            php: [
+                {
+                    id: 'php-1', title: 'وسوم PHP والطباعة (echo)',
+                    explanation: 'تبدأ أكواد PHP بالوسم <code>&lt;?php</code> وتُطبع النصوص باستخدام <code>echo</code> مع فاصلة منقوطة.',
+                    task: 'اكتب وسم <?php وأمر echo لطباعة نص.',
+                    hint: 'مثال: <?php echo "Hello PHP"; ?>',
+                    analogy: 'الخادم يقرأ ما بين <?php و ?> ثم يرسل النتيجة للمتصفح.',
+                    breakdown: ['<?php يفتح كود PHP.', 'echo يطبع النص.', '; ينهي الأمر.'],
+                    example: '<?php\necho "Hello PHP";\n?>',
+                    mistakes: ['نسيان الفاصلة المنقوطة ; بعد echo.'],
+                    rules: [
+                        { test: /<\?php/i, msg: 'ابدأ الكود بوسم الفتح <?php.' },
+                        { test: /\becho\s+["'][^"']+["']\s*;/i, msg: 'استخدم echo "نص"; مع الفاصلة المنقوطة ;.' }
+                    ]
+                },
+                {
+                    id: 'php-2', title: 'المتغيرات ($variables)',
+                    explanation: 'في PHP يبدأ كل اسم متغير بعلامة الدولار <code>$</code>.',
+                    task: 'عرّف متغيراً يبدأ بـ $ وأسند له قيمة مع فاصلة منقوطة.',
+                    hint: 'مثال: <?php $name = "Ali"; ?>',
+                    analogy: 'علامة $ تخبر PHP أن هذا الاسم متغير.',
+                    breakdown: ['$name اسم المتغير.', '; ينهي الجملة.'],
+                    example: '<?php\n$name = "Ali";\n?>',
+                    mistakes: ['نسيان علامة $ قبل اسم المتغير.'],
+                    rules: [
+                        { test: /\$[a-z_]\w*\s*=\s*[^;]+;/i, msg: 'عرّف متغيراً مثل $name = "Ali"; ولا تنسَ الفاصلة المنقوطة.' }
+                    ]
+                },
+                {
+                    id: 'php-3', title: 'دمج النصوص (Concatenation)',
+                    explanation: 'تُدمج النصوص في PHP باستخدام النقطة <code>.</code> وليس علامة +.',
+                    task: 'ادمج نصاً مع متغير باستخدام النقطة . واطبعه بـ echo.',
+                    hint: 'مثال: echo "مرحباً " . $name;',
+                    analogy: 'وصل قطعتين من النص ببعضهما بواسطة نقطة.',
+                    breakdown: ['. يربط النص بالمتغير.'],
+                    example: '<?php\necho "مرحباً " . $name;\n?>',
+                    mistakes: ['استخدام + لدمج النصوص بدلاً من ..'],
+                    rules: [
+                        { test: /\becho\s+.*?\..*?;/i, msg: 'استخدم echo مع النقطة . لدمج نص ومتغير.' }
+                    ]
+                },
+                {
+                    id: 'php-4', title: 'المصفوفات (Arrays)',
+                    explanation: 'تُنشأ المصفوفات في PHP باستخدام <code>array(...)</code> أو <code>[...]</code>.',
+                    task: 'عرّف متغير مصفوفة يحتوي على عنصرين على الأقل.',
+                    hint: 'مثال: $langs = ["HTML", "PHP"];',
+                    analogy: 'قائمة مرتبة داخل متغير واحد.',
+                    breakdown: ['$langs = [...] يخزن العناصر.'],
+                    example: '<?php\n$langs = ["HTML", "PHP"];\n?>',
+                    mistakes: ['نسيان $ أو الفاصلة بين العناصر.'],
+                    rules: [
+                        { test: /\$[a-z_]\w*\s*=\s*(array\s*\(|\[)[^,\)\]]+,/i, msg: 'عرّف مصفوفة فيها عنصران مفصولان بفاصلة.' }
+                    ]
+                },
+                {
+                    id: 'php-5', title: 'الشروط (if / else)',
+                    explanation: 'تُكتب الشروط في PHP بصيغة <code>if ($x > 5) { ... } else { ... }</code>.',
+                    task: 'اكتب شرطاً يحتوي على if و else.',
+                    hint: 'مثال: if ($age >= 12) { echo "مقبول"; } else { echo "صغير"; }',
+                    analogy: 'قرار يعتمد على قيمة المتغير.',
+                    breakdown: ['if (...) { } للشرط، else { } للبديل.'],
+                    example: '<?php\nif ($age >= 12) {\n  echo "مقبول";\n} else {\n  echo "صغير";\n}\n?>',
+                    mistakes: ['نسيان الأقواس المعقوفة { }.'],
+                    rules: [
+                        { test: /\bif\s*\([^)]+\)\s*\{/i, msg: 'اكتب شرط if (...) {.' },
+                        { test: /\belse\s*\{/i, msg: 'أضف فرع else {.' }
+                    ]
+                },
+                {
+                    id: 'php-6', title: 'الحلقات التكرارية (for)',
+                    explanation: 'نكرر الأوامر في PHP عبر <code>for ($i = 0; $i < 5; $i++)</code>.',
+                    task: 'اكتب حلقة for تستخدم متغيراً يبدأ بـ $.',
+                    hint: 'مثال: for ($i = 0; $i < 5; $i++) { echo $i; }',
+                    analogy: 'تكرار نفس العملية بعدد محدد.',
+                    breakdown: ['$i هو عداد الحلقة.'],
+                    example: '<?php\nfor ($i = 0; $i < 3; $i++) {\n  echo $i;\n}\n?>',
+                    mistakes: ['كتابة i بدون $.'],
+                    rules: [
+                        { test: /\bfor\s*\(\s*\$[a-z_]\w*/i, msg: 'استخدم حلقة for مع متغير يبدأ بـ $.' }
+                    ]
+                },
+                {
+                    id: 'php-7', title: 'الدوال (Functions)',
+                    explanation: 'نعرّف الدوال باستخدام <code>function</code> ثم الاسم والأقواس.',
+                    task: 'اكتب دالة في PHP باستخدام function.',
+                    hint: 'مثال: function sayHi() { echo "Hi"; }',
+                    analogy: 'تجميع أوامر متكررة تحت اسم واحد.',
+                    breakdown: ['function اسم() { ... }.'],
+                    example: '<?php\nfunction sayHi() {\n  echo "Hi";\n}\n?>',
+                    mistakes: ['نسيان الأقواس ().'],
+                    rules: [
+                        { test: /\bfunction\s+[a-z_]\w*\s*\([^)]*\)\s*\{/i, msg: 'عرّف الدالة بصيغة function myFunc() { ... }.' }
+                    ]
+                },
+                {
+                    id: 'php-8', title: 'استقبال النماذج (GET / POST)',
+                    explanation: 'تصل بيانات النماذج في PHP عبر المصفوفات الفائقة <code>$_GET</code> أو <code>$_POST</code>.',
+                    task: 'اكتب سطراً يقرأ قيمة من $_POST أو $_GET.',
+                    hint: 'مثال: $user = $_POST["username"];',
+                    analogy: 'قراءة ما كتبه المستخدم في خانة النموذج.',
+                    breakdown: ['$_POST["field"] يستخرج القيمة.'],
+                    example: '<?php\n$user = $_POST["username"];\n?>',
+                    mistakes: ['نسيان الشرطة السفلية _ في $_POST.'],
+                    rules: [
+                        { test: /\$_(POST|GET)\s*\[\s*["'][^"']+["']\s*\]/i, msg: 'استخدم $_POST["field"] أو $_GET["field"].' }
+                    ]
+                },
+                {
+                    id: 'php-9', title: 'المصفوفات الترابطية',
+                    explanation: 'نربط المفتاح بالقيمة في PHP باستخدام السهم <code>=&gt;</code>.',
+                    task: 'عرّف مصفوفة ترابطية تستخدم =>.',
+                    hint: 'مثال: $user = ["name" => "Ali"];',
+                    analogy: 'جدول صغير يربط كل حقل بقيمته.',
+                    breakdown: ['"مفتاح" => "قيمة".'],
+                    example: '<?php\n$user = ["name" => "Ali"];\n?>',
+                    mistakes: ['عكس الرمز إلى <= أو =.'],
+                    rules: [
+                        { test: /=>/, msg: 'استخدم السهم => لربط المفتاح بالقيمة داخل المصفوفة.' }
+                    ]
+                },
+                {
+                    id: 'php-10', title: 'المشروع المصغر: سكربت PHP',
+                    explanation: 'اجمع بين وسم البداية والمتغير والطباعة في سكربت PHP متكامل.',
+                    task: 'اكتب كود PHP يبدأ بـ <?php ويعرّف متغيراً ويطبعه بـ echo.',
+                    hint: 'مثال: <?php $site = "XTRA-TIRA"; echo $site; ?>',
+                    analogy: 'صفحة خادم صغيرة تعرض اسم الموقع.',
+                    breakdown: ['<?php، متغير $، ثم echo.'],
+                    example: '<?php\n$site = "XTRA-TIRA";\necho $site;\n?>',
+                    mistakes: ['نسيان <?php في البداية.'],
+                    rules: [
+                        { test: /<\?php/i, msg: 'ابدأ بوسم <?php.' },
+                        { test: /\$[a-z_]\w*\s*=/i, msg: 'عرّف متغيراً يبدأ بـ $.' },
+                        { test: /\becho\s+/i, msg: 'استخدم echo للطباعة.' }
+                    ]
+                }
+            ],
+            sql: [
+                {
+                    id: 'sql-1', title: 'استرجاع البيانات (SELECT)',
+                    explanation: 'الأمر <code>SELECT</code> يُستخدم لجلب الأعمدة والصفوف من جدول في قاعدة البيانات.',
+                    task: 'اكتب استعلام SQL يجلب كل الأعمدة من جدول users باستخدام SELECT و FROM.',
+                    hint: 'مثال: SELECT * FROM users;',
+                    analogy: 'تطلب من أرشيف الملفات إحضار كل السجلات من ملف users.',
+                    breakdown: ['SELECT * يعني كل الأعمدة.', 'FROM users يحدد الجدول.'],
+                    example: 'SELECT * FROM users;',
+                    mistakes: ['نسيان FROM قبل اسم الجدول.'],
+                    rules: [
+                        { test: /\bSELECT\s+.+/i, msg: 'ابدأ الاستعلام بكلمة SELECT متبوعة بـ * أو اسم عمود.' },
+                        { test: /\bFROM\s+[a-z_]\w*/i, msg: 'أضف FROM متبوعاً باسم الجدول مثل FROM users.' }
+                    ]
+                },
+                {
+                    id: 'sql-2', title: 'التصفية (WHERE)',
+                    explanation: 'يسمح الشرط <code>WHERE</code> بتحديد الصفوف التي تطابق شرطاً معيناً فقط.',
+                    task: 'اكتب استعلام SELECT يحتوي على شرط WHERE.',
+                    hint: 'مثال: SELECT * FROM users WHERE age > 12;',
+                    analogy: 'فلترة النتائج بحيث تظهر السجلات المطابقة للشرط فقط.',
+                    breakdown: ['WHERE يحدد شرط التصفية.'],
+                    example: 'SELECT * FROM users WHERE age > 12;',
+                    mistakes: ['وضع WHERE قبل FROM.'],
+                    rules: [
+                        { test: /\bSELECT\b/i, msg: 'ابدأ بـ SELECT.' },
+                        { test: /\bWHERE\s+.+/i, msg: 'أضف شرط WHERE مثل WHERE age > 12.' }
+                    ]
+                },
+                {
+                    id: 'sql-3', title: 'الترتيب (ORDER BY)',
+                    explanation: 'نرتب النتائج تصاعدياً <code>ASC</code> أو تنازلياً <code>DESC</code> باستخدام <code>ORDER BY</code>.',
+                    task: 'اكتب استعلام SELECT يحتوي على ORDER BY.',
+                    hint: 'مثال: SELECT * FROM users ORDER BY age DESC;',
+                    analogy: 'ترتيب الأسماء أبجدياً أو الأعمار من الأكبر للأصغر.',
+                    breakdown: ['ORDER BY عمود DESC/ASC.'],
+                    example: 'SELECT * FROM users ORDER BY age DESC;',
+                    mistakes: ['كتابة SORT BY بدلاً من ORDER BY.'],
+                    rules: [
+                        { test: /\bSELECT\b/i, msg: 'ابدأ بـ SELECT.' },
+                        { test: /\bORDER\s+BY\s+[a-z_]\w*/i, msg: 'أضف ORDER BY متبوعاً باسم العمود.' }
+                    ]
+                },
+                {
+                    id: 'sql-4', title: 'تحديد العدد (LIMIT)',
+                    explanation: 'يقيد <code>LIMIT</code> عدد الصفوف المُرجعة من الاستعلام.',
+                    task: 'اكتب استعلام SELECT يحتوي على LIMIT مع رقم.',
+                    hint: 'مثال: SELECT * FROM users LIMIT 5;',
+                    analogy: 'عرض أول 5 نتائج فقط من القائمة.',
+                    breakdown: ['LIMIT 5 يحدد العدد الأقصى.'],
+                    example: 'SELECT * FROM users LIMIT 5;',
+                    mistakes: ['كتابة LIMIT بدون رقم.'],
+                    rules: [
+                        { test: /\bSELECT\b/i, msg: 'ابدأ بـ SELECT.' },
+                        { test: /\bLIMIT\s+\d+/i, msg: 'أضف LIMIT متبوعاً بعدد مثل LIMIT 5.' }
+                    ]
+                },
+                {
+                    id: 'sql-5', title: 'إضافة صف (INSERT INTO)',
+                    explanation: 'نضيف بيانات جديدة إلى جدول باستخدام <code>INSERT INTO</code> ثم <code>VALUES</code>.',
+                    task: 'اكتب استعلام INSERT INTO مع VALUES لإضافة سجل.',
+                    hint: 'مثال: INSERT INTO users (name) VALUES ("Ali");',
+                    analogy: 'إدخال سطر جديد في دفتر السجلات.',
+                    breakdown: ['INSERT INTO الجدول، ثم VALUES القيم.'],
+                    example: "INSERT INTO users (name) VALUES ('Ali');",
+                    mistakes: ['نسيان الأقواس حول القيم في VALUES.'],
+                    rules: [
+                        { test: /\bINSERT\s+INTO\s+[a-z_]\w*/i, msg: 'استخدم INSERT INTO متبوعاً باسم الجدول.' },
+                        { test: /\bVALUES\s*\(/i, msg: 'أضف VALUES (...) مع القيم المراد إدخالها.' }
+                    ]
+                },
+                {
+                    id: 'sql-6', title: 'تحديث البيانات (UPDATE)',
+                    explanation: 'لتعديل بيانات موجودة نستخدم <code>UPDATE</code> مع <code>SET</code> ويفضّل إضافة <code>WHERE</code>.',
+                    task: 'اكتب استعلام UPDATE يحتوي على SET.',
+                    hint: 'مثال: UPDATE users SET age = 13 WHERE id = 1;',
+                    analogy: 'تصحيح معلومة داخل سجل موجود.',
+                    breakdown: ['UPDATE الجدول SET العمود = القيمة.'],
+                    example: 'UPDATE users SET age = 13 WHERE id = 1;',
+                    mistakes: ['نسيان كلمة SET.'],
+                    rules: [
+                        { test: /\bUPDATE\s+[a-z_]\w*/i, msg: 'ابدأ بـ UPDATE متبوعاً باسم الجدول.' },
+                        { test: /\bSET\s+[a-z_]\w*\s*=/i, msg: 'أضف SET لتحديد العمود والقيمة الجديدة.' }
+                    ]
+                },
+                {
+                    id: 'sql-7', title: 'حذف البيانات (DELETE)',
+                    explanation: 'نحذف صفوفاً من جدول باستخدام <code>DELETE FROM</code> مع شرط <code>WHERE</code>.',
+                    task: 'اكتب استعلام DELETE FROM مع WHERE.',
+                    hint: 'مثال: DELETE FROM users WHERE id = 1;',
+                    analogy: 'إزالة سجل محدد من الجدول.',
+                    breakdown: ['DELETE FROM الجدول WHERE الشرط.'],
+                    example: 'DELETE FROM users WHERE id = 1;',
+                    mistakes: ['نسيان WHERE مما قد يحذف كل الصفوف.'],
+                    rules: [
+                        { test: /\bDELETE\s+FROM\s+[a-z_]\w*/i, msg: 'استخدم DELETE FROM متبوعاً باسم الجدول.' },
+                        { test: /\bWHERE\s+/i, msg: 'أضف WHERE لتحديد الصف المراد حذفه بأمان.' }
+                    ]
+                },
+                {
+                    id: 'sql-8', title: 'إنشاء جدول (CREATE TABLE)',
+                    explanation: 'نُنشئ جدولاً جديداً عبر <code>CREATE TABLE</code> مع تحديد أسماء الأعمدة وأنواعها.',
+                    task: 'اكتب أمر CREATE TABLE لإنشاء جدول بعمود واحد على الأقل.',
+                    hint: 'مثال: CREATE TABLE students (id INT, name VARCHAR(50));',
+                    analogy: 'تجهيز جدول فارغ وتحديد عناوين أعمدته.',
+                    breakdown: ['CREATE TABLE الاسم (الأعمدة).'],
+                    example: 'CREATE TABLE students (id INT, name VARCHAR(50));',
+                    mistakes: ['نسيان الأقواس حول الأعمدة.'],
+                    rules: [
+                        { test: /\bCREATE\s+TABLE\s+[a-z_]\w*\s*\([^)]+\)/i, msg: 'استخدم الصيغة: CREATE TABLE name (id INT);' }
+                    ]
+                },
+                {
+                    id: 'sql-9', title: 'دوال التجميع (COUNT / SUM)',
+                    explanation: 'تُحسب الأعداد بدالة <code>COUNT(*)</code> والمجاميع بدالة <code>SUM(column)</code>.',
+                    task: 'اكتب استعلام SELECT يستخدم COUNT أو SUM.',
+                    hint: 'مثال: SELECT COUNT(*) FROM users;',
+                    analogy: 'حساب إجمالي عدد المسجلين بنقرة واحدة.',
+                    breakdown: ['COUNT يحسب العدد، SUM يجمع القيم.'],
+                    example: 'SELECT COUNT(*) FROM users;',
+                    mistakes: ['نسيان الأقواس بعد COUNT أو SUM.'],
+                    rules: [
+                        { test: /\bSELECT\b/i, msg: 'ابدأ بـ SELECT.' },
+                        { test: /\b(COUNT|SUM)\s*\([^)]+\)/i, msg: 'استخدم COUNT(...) أو SUM(...) في الاستعلام.' }
+                    ]
+                },
+                {
+                    id: 'sql-10', title: 'ربط الجداول (JOIN)',
+                    explanation: 'يربط <code>JOIN</code> بين جدولين عبر عمود مشترك باستخدام <code>ON</code>.',
+                    task: 'اكتب استعلام SELECT يحتوي على JOIN و ON.',
+                    hint: 'مثال: SELECT * FROM orders JOIN users ON orders.user_id = users.id;',
+                    analogy: 'ربط جدول الطلبات بجدول العملاء لمعرفة صاحب كل طلب.',
+                    breakdown: ['JOIN يضم الجدول الثاني، ON يحدد الربط.'],
+                    example: 'SELECT * FROM orders JOIN users ON orders.user_id = users.id;',
+                    mistakes: ['نسيان شرط الربط ON.'],
+                    rules: [
+                        { test: /\bJOIN\s+[a-z_]\w*/i, msg: 'أضف JOIN متبوعاً باسم الجدول الثاني.' },
+                        { test: /\bON\s+.+=/i, msg: 'حدد شرط الربط باستخدام ON مثل ON a.id = b.a_id.' }
+                    ]
+                }
+            ]
+        };
+
+        // توليد التلميحات التدريجية لكل درس تلقائياً دون المساس بالتحقق الصارم
+        const CURRICULUM = Object.fromEntries(
+            Object.entries(RAW_CURRICULUM).map(([lang, lessons]) => [
+                lang,
+                lessons.map((lesson, i) => {
+                    const ruleMsgs = (lesson.rules || []).map(r => r.msg);
+                    const hints = [
+                        lesson.analogy ? `الخطوة 1 (الفكرة): ${lesson.analogy}` : 'الخطوة 1: اقرأ المهمة وحدد الكلمات المفتاحية المطلوبة.',
+                        ruleMsgs[0] ? `الخطوة 2 (البنية): ${ruleMsgs[0]}` : 'الخطوة 2: ابدأ بكتابة السطر الأول في المحرر.',
+                        lesson.hint ? `الخطوة 3 (نموذج قريب): ${lesson.hint}` : `الخطوة 3: راجع الدرس ${i + 1}.`
+                    ];
+                    return { ...lesson, hints };
+                })
+            ])
+        );
+
+        const TOTAL_LESSONS = 60;
+
+        // الحالة الافتراضية
+        const defaultState = {
+            currentLang: 'html',
+            currentLessonIndex: 0,
+            completedLessons: [], // array of lesson IDs
+            praisedLanguages: [], // track languages that already showed modal
+            graduationShown: false,
+            savedCode: {}         // { [lessonId]: string }
+        };
+
+        let state = loadState();
+        let saveTimer = null;
+        let hintStep = 0;
+        let tutorialCollapsed = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(defaultState);
+                const parsed = JSON.parse(raw);
+                return {
+                    currentLang: CURRICULUM[parsed.currentLang] ? parsed.currentLang : 'html',
+                    currentLessonIndex: Number.isInteger(parsed.currentLessonIndex) ? Math.min(9, Math.max(0, parsed.currentLessonIndex)) : 0,
+                    completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+                    praisedLanguages: Array.isArray(parsed.praisedLanguages) ? parsed.praisedLanguages : [],
+                    graduationShown: Boolean(parsed.graduationShown),
+                    savedCode: parsed.savedCode && typeof parsed.savedCode === 'object' ? parsed.savedCode : {}
+                };
+            } catch (e) {
+                return structuredClone(defaultState);
+            }
+        }
+
+        function saveState(showSaved = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (showSaved) {
+                    const el = document.getElementById('save-indicator');
+                    el.classList.remove('opacity-0');
+                    clearTimeout(saveTimer);
+                    saveTimer = setTimeout(() => el.classList.add('opacity-0'), 1400);
+                }
+            } catch (e) {
+                // تجاهل أخطاء التخزين
+            }
+        }
+
+        function getCurrentLangObj() {
+            return LANGUAGES.find(l => l.id === state.currentLang) || LANGUAGES[0];
+        }
+
+        function getCurrentLesson() {
+            return CURRICULUM[state.currentLang][state.currentLessonIndex];
+        }
+
+        function countCompletedInLang(langId) {
+            return CURRICULUM[langId].filter(l => state.completedLessons.includes(l.id)).length;
+        }
+
+        function renderLanguageTabs() {
+            const container = document.getElementById('language-tabs');
+            container.innerHTML = '';
+
+            LANGUAGES.forEach(lang => {
+                const done = countCompletedInLang(lang.id);
+                const isActive = lang.id === state.currentLang;
+                const isAllDone = done === 10;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectLanguage(lang.id);
+                btn.className = `shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border transition-colors flex items-center gap-2 ${
+                    isActive
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-white text-slate-700 border-borderline hover:border-slate-300'
+                }`;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = lang.name;
+
+                const countSpan = document.createElement('span');
+                countSpan.className = `text-[11px] px-1.5 py-0.5 rounded font-medium ${
+                    isActive
+                        ? 'bg-white/20 text-white'
+                        : isAllDone
+                            ? 'bg-green-50 text-success border border-green-200'
+                            : 'bg-slate-100 text-slate-600'
+                }`;
+                countSpan.textContent = isAllDone ? '✓ 10/10' : `${done}/10`;
+
+                btn.appendChild(nameSpan);
+                btn.appendChild(countSpan);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderOverallProgress() {
+            const done = state.completedLessons.length;
+            const pct = Math.round((done / TOTAL_LESSONS) * 100);
+            document.getElementById('overall-progress-text').textContent = `${done} / ${TOTAL_LESSONS} درس مكتمل`;
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderSidebar() {
+            const lang = getCurrentLangObj();
+            const lessons = CURRICULUM[lang.id];
+            const doneCount = countCompletedInLang(lang.id);
+
+            document.getElementById('sidebar-lang-title').textContent = `دروس ${lang.name}`;
+            document.getElementById('sidebar-lang-progress').textContent = `${doneCount} / 10 مكتمل`;
+
+            const badge = document.getElementById('sidebar-lang-badge');
+            badge.classList.toggle('hidden', doneCount < 10);
+
+            // شريط المدح الخاص باللغة
+            const praiseBanner = document.getElementById('language-praise-banner');
+            if (doneCount === 10) {
+                praiseBanner.classList.remove('hidden');
+                document.getElementById('language-praise-title').textContent = `ممتاز! أكملت جميع دروس ${lang.name}`;
+                document.getElementById('language-praise-text').textContent = `عمل رائع جداً، لقد أتقنت أساسيات ${lang.name} بكتابة الكود بيدك. يمكنك الآن الانتقال إلى اللغة التالية.`;
+            } else {
+                praiseBanner.classList.add('hidden');
+            }
+
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+
+            lessons.forEach((lesson, idx) => {
+                const isDone = state.completedLessons.includes(lesson.id);
+                const isActive = idx === state.currentLessonIndex;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectLesson(idx);
+                btn.className = `w-full text-right px-3 py-2.5 rounded-lg text-xs sm:text-[13px] flex items-center justify-between gap-2 border transition-colors ${
+                    isActive
+                        ? 'bg-white border-primary text-primary font-bold'
+                        : 'bg-transparent border-transparent text-slate-700 hover:bg-white hover:border-borderline font-medium'
+                }`;
+
+                const text = document.createElement('span');
+                text.className = 'truncate';
+                text.textContent = `${idx + 1}. ${lesson.title}`;
+
+                const status = document.createElement('span');
+                status.className = `shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold border ${
+                    isDone
+                        ? 'bg-success border-success text-white'
+                        : isActive
+                            ? 'border-primary text-primary bg-blue-50'
+                            : 'border-slate-300 text-transparent'
+                }`;
+                status.textContent = isDone ? '✓' : '';
+
+                btn.appendChild(text);
+                btn.appendChild(status);
+                list.appendChild(btn);
+            });
+        }
+
+        function renderLesson() {
+            const lang = getCurrentLangObj();
+            const lesson = getCurrentLesson();
+            const isDone = state.completedLessons.includes(lesson.id);
+
+            hintStep = 0;
+            document.getElementById('hint-btn').textContent = 'تلميح تدريجي (1/3)';
+            document.getElementById('lesson-hints-list').innerHTML = '';
+
+            document.getElementById('lesson-meta').textContent = `${lang.name} — الدرس ${state.currentLessonIndex + 1} من 10`;
+            document.getElementById('lesson-title').textContent = lesson.title;
+            document.getElementById('lesson-explanation').innerHTML = lesson.explanation;
+            document.getElementById('lesson-task').textContent = lesson.task;
+            document.getElementById('lesson-hint-box').classList.add('hidden');
+            document.getElementById('editor-filename').textContent = lang.file;
+
+            // تعبئة الدرس التوضيحي للمبتدئ
+            document.getElementById('tutorial-analogy').textContent = lesson.analogy || '';
+            const breakdownEl = document.getElementById('tutorial-breakdown');
+            breakdownEl.innerHTML = '';
+            (lesson.breakdown || []).forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                breakdownEl.appendChild(li);
+            });
+            document.getElementById('tutorial-example').textContent = lesson.example || '';
+            const mistakesEl = document.getElementById('tutorial-mistakes');
+            mistakesEl.innerHTML = '';
+            (lesson.mistakes || []).forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                mistakesEl.appendChild(li);
+            });
+
+            document.getElementById('lesson-completed-badge').classList.toggle('hidden', !isDone);
+
+            const editor = document.getElementById('code-editor');
+            editor.value = state.savedCode[lesson.id] || '';
+
+            document.getElementById('feedback-panel').classList.add('hidden');
+
+            // إظهار المعاينة فقط للغات الويب (HTML / CSS / JS)
+            const previewWrapper = document.getElementById('preview-wrapper');
+            if (lang.preview) {
+                previewWrapper.classList.remove('hidden');
+                updatePreview(lang.id, editor.value);
+            } else {
+                previewWrapper.classList.add('hidden');
+            }
+
+            document.getElementById('prev-lesson-btn').disabled = state.currentLessonIndex === 0;
+            document.getElementById('next-lesson-btn').disabled = state.currentLessonIndex === 9;
+        }
+
+        function updatePreview(langId, code) {
+            const iframe = document.getElementById('preview-frame');
+            if (langId === 'html') {
+                iframe.srcdoc = `<div dir="rtl" style="font-family: Tajawal, Tahoma, sans-serif; padding: 12px;">${code}</div>`;
+            } else if (langId === 'css') {
+                iframe.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><style>${code}</style></head>
+                    <body style="font-family: Tajawal, Tahoma, sans-serif; padding: 16px;">
+                        <h1>عنوان تجريبي</h1>
+                        <p>فقرة نصية لتجربة التنسيق.</p>
+                        <div class="box card row grid">عنصر box / card / row / grid</div>
+                        <button type="button">زر تجريبي</button>
+                    </body></html>`;
+            } else if (langId === 'js') {
+                const escaped = String(code || '').replace(/<\/script>/gi, '<\\/script>');
+                iframe.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl">
+                    <body style="font-family: ui-monospace, monospace; padding: 14px; font-size: 13px;">
+                        <div id="title">عنوان</div>
+                        <button id="btn" type="button">زر</button>
+                        <pre id="out" style="background:#f8fafc;padding:10px;border:1px solid #e2e8f0;border-radius:8px;margin-top:10px;"></pre>
+                        <script>
+                            const out = document.getElementById('out');
+                            const btn = document.getElementById('btn');
+                            const origLog = console.log;
+                            console.log = (...args) => {
+                                out.textContent += args.join(' ') + '\\n';
+                                origLog.apply(console, args);
+                            };
+                            try {
+                                ${escaped}
+                            } catch (err) {
+                                out.textContent += 'Error: ' + err.message + '\\n';
+                            }
+                        <\/script>
+                    </body></html>`;
+            }
+        }
+
+        function handleEditorInput() {
+            const lesson = getCurrentLesson();
+            const lang = getCurrentLangObj();
+            const editor = document.getElementById('code-editor');
+            state.savedCode[lesson.id] = editor.value;
+            saveState(true);
+            if (lang.preview) {
+                updatePreview(lang.id, editor.value);
+            }
+        }
+
+        function clearCurrentEditor() {
+            const lesson = getCurrentLesson();
+            const lang = getCurrentLangObj();
+            const editor = document.getElementById('code-editor');
+            editor.value = '';
+            delete state.savedCode[lesson.id];
+            saveState(true);
+            if (lang.preview) {
+                updatePreview(lang.id, '');
+            }
+            document.getElementById('feedback-panel').classList.add('hidden');
+            editor.focus();
+        }
+
+        function toggleTutorialDetails() {
+            tutorialCollapsed = !tutorialCollapsed;
+            document.getElementById('tutorial-body').classList.toggle('hidden', tutorialCollapsed);
+            document.getElementById('toggle-tutorial-btn').textContent = tutorialCollapsed ? 'إظهار الشرح' : 'إخفاء الشرح';
+        }
+
+        function loadExampleIntoScratchpad() {
+            const lesson = getCurrentLesson();
+            const lang = getCurrentLangObj();
+            const editor = document.getElementById('code-editor');
+            editor.value = lesson.example || '';
+            state.savedCode[lesson.id] = editor.value;
+            saveState(true);
+            if (lang.preview) updatePreview(lang.id, editor.value);
+            editor.focus();
+        }
+
+        function advanceHint() {
+            const lesson = getCurrentLesson();
+            const hints = lesson.hints || [];
+            const box = document.getElementById('lesson-hint-box');
+            const list = document.getElementById('lesson-hints-list');
+            box.classList.remove('hidden');
+
+            if (hintStep < hints.length) {
+                const li = document.createElement('li');
+                li.textContent = hints[hintStep];
+                list.appendChild(li);
+                hintStep++;
+            }
+            const nextNum = Math.min(hintStep + 1, hints.length);
+            document.getElementById('hint-btn').textContent =
+                hintStep >= hints.length ? 'تم عرض جميع التلميحات' : `تلميح تدريجي (${nextNum}/${hints.length})`;
+        }
+
+        function toggleHint() {
+            advanceHint();
+        }
+
+        function validateAndRun() {
+            const lang = getCurrentLangObj();
+            const lesson = getCurrentLesson();
+            const rawCode = document.getElementById('code-editor').value;
+            const trimmed = rawCode.trim();
+
+            state.savedCode[lesson.id] = rawCode;
+            saveState(true);
+
+            if (lang.preview) {
+                updatePreview(lang.id, rawCode);
+            }
+
+            const panel = document.getElementById('feedback-panel');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const details = document.getElementById('feedback-details');
+
+            panel.classList.remove('hidden');
+            details.innerHTML = '';
+
+            if (!trimmed) {
+                panel.className = 'border-t border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-900';
+                icon.textContent = '!';
+                title.textContent = 'المحرر فارغ — اكتب الكود بيدك أولاً';
+                details.innerHTML = `<p>لا يمكن إتمام الدرس قبل كتابة الحل. راجع المهمة أعلاه أو اضغط «عرض تلميح».</p>`;
+                return;
+            }
+
+            const errors = [];
+            lesson.rules.forEach(rule => {
+                if (!rule.test.test(trimmed)) {
+                    errors.push(rule.msg);
+                }
+            });
+
+            if (errors.length > 0) {
+                panel.className = 'border-t border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-900';
+                icon.textContent = '✗';
+                title.textContent = 'الكود يحتاج إلى تعديل — إليك ما ينقصه:';
+                errors.forEach((err, i) => {
+                    const p = document.createElement('p');
+                    p.textContent = `${i + 1}. ${err}`;
+                    details.appendChild(p);
+                });
+                const hintP = document.createElement('p');
+                hintP.className = 'mt-2 text-red-800 font-medium';
+                hintP.textContent = `خطوة مساعدة: ${lesson.hints?.[0] || lesson.hint}`;
+                details.appendChild(hintP);
+                return;
+            }
+
+            // نجاح التحقق
+            const newlyCompleted = !state.completedLessons.includes(lesson.id);
+            if (newlyCompleted) {
+                state.completedLessons.push(lesson.id);
+            }
+
+            panel.className = 'border-t border-green-200 bg-green-50 p-4 text-sm leading-7 text-green-900';
+            icon.textContent = '✓';
+            title.textContent = 'أحسنت! الكود صحيح وتم إتمام الدرس بنجاح.';
+            details.innerHTML = `<p>تم حفظ تقدمك تلقائياً. يمكنك الآن الانتقال إلى الدرس التالي.</p>`;
+
+            renderOverallProgress();
+            renderLanguageTabs();
+            renderSidebar();
+            document.getElementById('lesson-completed-badge').classList.remove('hidden');
+
+            // التحقق من إكمال اللغة الحالية (10/10)
+            const langDone = countCompletedInLang(lang.id);
+            if (langDone === 10 && !state.praisedLanguages.includes(lang.id)) {
+                state.praisedLanguages.push(lang.id);
+                document.getElementById('lang-modal-title').textContent = `مبارك! أكملت لغة ${lang.name} بالكامل`;
+                document.getElementById('lang-modal-body').textContent = `رائع جداً! لقد أنجزت الدروس الـ 10 في ${lang.name} بنجاح وكتبت كل الأكواد بيدك. استمر بنفس الحماس في اللغة التالية!`;
+                const modal = document.getElementById('lang-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            // التحقق من إكمال جميع اللغات (60/60)
+            if (state.completedLessons.length === TOTAL_LESSONS && !state.graduationShown) {
+                state.graduationShown = true;
+                closeLangModal();
+                const grad = document.getElementById('graduation-modal');
+                grad.classList.remove('hidden');
+                grad.classList.add('flex');
+            }
+
+            saveState(true);
+        }
+
+        function selectLanguage(langId) {
+            state.currentLang = langId;
+            state.currentLessonIndex = 0;
+            saveState(true);
+            renderLanguageTabs();
+            renderSidebar();
+            renderLesson();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectLesson(idx) {
+            state.currentLessonIndex = idx;
+            saveState(true);
+            renderSidebar();
+            renderLesson();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goAdjacent(dir) {
+            const target = state.currentLessonIndex + dir;
+            if (target >= 0 && target < 10) {
+                selectLesson(target);
+            }
+        }
+
+        function closeLangModal() {
+            const m = document.getElementById('lang-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function closeGraduationModal() {
+            const m = document.getElementById('graduation-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openResetModal() {
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            state = structuredClone(defaultState);
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            closeResetModal();
+            renderOverallProgress();
+            renderLanguageTabs();
+            renderSidebar();
+            renderLesson();
+        }
+
+        // تهيئة الصفحة واستعادة الحالة المحفوظة
+        (function init() {
+            renderOverallProgress();
+            renderLanguageTabs();
+            renderSidebar();
+            renderLesson();
+        })();
+    </script>
+</body>
+</html>
