@@ -444,7 +444,7 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
         const res = await fetch(WORKER_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: cleanCode, deviceId: getDeviceId() })
+            body: JSON.stringify({ code: cleanCode, deviceId: getDeviceId(), mode: silent ? 'check' : 'activate' })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
