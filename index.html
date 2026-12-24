@@ -508,7 +508,7 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
             async function verifyAccessCode(event) {
     event.preventDefault();
     const input = document.getElementById('access-code-input');
-    const errorEl = document.getElementById('access-error');
+   const errorEl = document.getElementById('access-error');
     const submitBtn = event.target.querySelector('button[type="submit"]');
     const code = (input ? input.value : '').replace(/\D/g, '').trim();
 
@@ -517,26 +517,19 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
     if (submitBtn) submitBtn.disabled = false;
 
     if (!result.ok) {
-        errorEl.textContent = result.message;
-        errorEl.classList.remove('hidden');
+        if (errorEl) {
+            errorEl.textContent = result.message;
+            errorEl.classList.remove('hidden');
+        }
         if (input) input.focus();
         return;
     }
 
     try { localStorage.setItem(ACCESS_STORAGE_KEY, code); } catch (e) {}
-    errorEl.classList.add('hidden');
-    unlockApp(code);
+    if (errorEl) errorEl.classList.add('hidden');
+    if (typeof unlockApp === 'function') unlockApp(code);
 }
-                errorEl.textContent = 'الرمز غير صحيح. تأكد من الرمز الذي أعطاه لك البائع.';
-                errorEl.classList.remove('hidden');
-                input.focus();
-                return;
-            }
-
-            try { localStorage.setItem(ACCESS_STORAGE_KEY, code); } catch (e) {}
-            errorEl.classList.add('hidden');
-            unlockApp(code);
-        }
+                
 
         // تعريف اللغات الست
         const LANGUAGES = [
