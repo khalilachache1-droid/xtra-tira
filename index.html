@@ -492,18 +492,7 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
             input.focus();
         }
 
-        function verifyAccessCode(event) {
-            event.preventDefault();
-            const input = document.getElementById('access-code-input');
-            const errorEl = document.getElementById('access-error');
-            const code = input.value.replace(/\D/g, '').trim();
-
-            if (code.length !== 10) {
-                errorEl.textContent = 'يجب أن يتكون الرمز من 10 أرقام بالضبط.';
-                errorEl.classList.remove('hidden');
-                input.focus();
-                return;
-            }
+       
 
             async function verifyAccessCode(event) {
     event.preventDefault();
