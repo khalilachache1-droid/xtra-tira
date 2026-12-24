@@ -422,27 +422,39 @@
         const STORAGE_KEY = 'xtra_tira_60_lessons_v1';
         const ACCESS_STORAGE_KEY = 'xtra_tira_access_code_v1';
 
-        // الرموز المعتمدة (10 أرقام)
-        const VALID_ACCESS_CODES = new Set([
-            '1594875902',
-            '1478956230',
-            '0125987459',
-            '0125981203',
-            '1548650005',
-            '0140250369',
-            '0269874520',
-            '0210236555',
-            '0002589741',
-            '0002145988',
-            '0145236541',
-            '0236547852',
-            '0147888541',
-            '0236598741',
-            '0002115599',
-            '0145201254',
-            '0322598741',
-            '1236987458'
-        ]);
+      const WORKER_URL = 'https://broken-dew-aa63.khalilachache1.workers.dev';
+const DEVICE_KEY = 'xtra_tira_device_id_v1';
+
+function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+}
+
+async function verifyCodeWithWorker(code, { silent = false } = {}) {
+    const cleanCode = String(code || '').replace(/\D/g, '').trim();
+    if (cleanCode.length !== 10) {
+        return { ok: false, message: 'يجب أن يتكون الرمز من 10 أرقام بالضبط.' };
+    }
+
+    try {
+        const res = await fetch(WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: cleanCode, deviceId: getDeviceId() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+            return { ok: false, message: data.message || 'تعذر التحقق من الرمز.' };
+        }
+        return { ok: true, status: data.status };
+    } catch (err) {
+        return { ok: false, message: silent ? 'تعذر التحقق من الاتصال.' : 'حدث خطأ في الاتصال بالخادم.' };
+    }
+}
 
         function sanitizeCodeInput(input) {
             input.value = input.value.replace(/\D/g, '').slice(0, 10);
