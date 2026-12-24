@@ -505,7 +505,28 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
                 return;
             }
 
-            if (!VALID_ACCESS_CODES.has(code)) {
+            async function verifyAccessCode(event) {
+    event.preventDefault();
+    const input = document.getElementById('access-code-input');
+    const errorEl = document.getElementById('access-error');
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const code = (input ? input.value : '').replace(/\D/g, '').trim();
+
+    if (submitBtn) submitBtn.disabled = true;
+    const result = await verifyCodeWithWorker(code);
+    if (submitBtn) submitBtn.disabled = false;
+
+    if (!result.ok) {
+        errorEl.textContent = result.message;
+        errorEl.classList.remove('hidden');
+        if (input) input.focus();
+        return;
+    }
+
+    try { localStorage.setItem(ACCESS_STORAGE_KEY, code); } catch (e) {}
+    errorEl.classList.add('hidden');
+    unlockApp(code);
+}
                 errorEl.textContent = 'الرمز غير صحيح. تأكد من الرمز الذي أعطاه لك البائع.';
                 errorEl.classList.remove('hidden');
                 input.focus();
@@ -1845,7 +1866,7 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
             renderLesson();
         }
 
-        (function init() {
+        (async function init() {
             renderOverallProgress();
             renderLanguageTabs();
             renderSidebar();
@@ -1853,11 +1874,15 @@ async function verifyCodeWithWorker(code, { silent = false } = {}) {
 
             let savedCode = '';
             try { savedCode = localStorage.getItem(ACCESS_STORAGE_KEY) || ''; } catch (e) {}
-            if (VALID_ACCESS_CODES.has(savedCode)) {
-                unlockApp(savedCode);
-            } else {
-                document.getElementById('access-code-input').focus();
+          if (savedCode) {
+                const check = await verifyCodeWithWorker(savedCode, { silent: true });
+                if (check.ok) {
+                    unlockApp(savedCode);
+                    return;
+                }
+                try { localStorage.removeItem(ACCESS_STORAGE_KEY); } catch (e) {}
             }
+            document.getElementById('access-code-input').focus();
         })();
     </script>
 </body>
